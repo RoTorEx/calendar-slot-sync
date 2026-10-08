@@ -27,3 +27,4 @@ service-account*.json
 
 /config.toml
 /calendar-slot-sync.lock
+/calendar-slot-sync
