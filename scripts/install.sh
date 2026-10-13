@@ -107,5 +107,12 @@ if [ "$update_path" -eq 1 ]; then
     grep -Fqx "$line" "$profile" || printf '\n# calendar-slot-sync\n%s\n' "$line" >> "$profile"
 fi
 
+# A matching loaded LaunchAgent must use the newly installed executable.
+# Older releases do not expose this hook; keep explicit historical installs usable.
+if [ "$(uname -s)" = Darwin ] &&
+   "$install_dir/bin/calendar-slot-sync" daemon restart --help >/dev/null 2>&1; then
+    "$install_dir/bin/calendar-slot-sync" daemon restart >/dev/null
+fi
+
 echo "Installed $install_dir/bin/calendar-slot-sync"
 echo "Run: export PATH=\"$install_dir/bin:\$PATH\""
