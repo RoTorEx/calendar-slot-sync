@@ -44,6 +44,8 @@ to = "destination"
 # "masked" uses title; "original" preserves the source event title only.
 mode = "masked"
 title = "Busy"
+# Invite only these colleagues to this route's copies; requires destination OAuth.
+attendees = []
 
 [[routes]]
 from = "source_b"
@@ -51,3 +53,5 @@ to = "destination"
 # "masked" uses title; "original" preserves the source event title only.
 mode = "masked"
 title = "Busy"
+# Invite only these colleagues to this route's copies; requires destination OAuth.
+attendees = []
