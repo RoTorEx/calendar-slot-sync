@@ -419,3 +419,30 @@ fn route_validation_and_new_toml_template() {
     assert_eq!(removed.counts.delete, 1);
     assert_eq!(removed.counts.unchanged, 1);
 }
+
+#[test]
+fn basic_commands_parse_without_calendar_credentials() {
+    for args in [
+        vec!["calendar-slot-sync", "--help"],
+        vec!["calendar-slot-sync", "--version"],
+        vec!["calendar-slot-sync", "version"],
+        vec!["calendar-slot-sync", "home"],
+        vec!["calendar-slot-sync", "config"],
+        vec!["calendar-slot-sync", "config", "--edit"],
+        vec!["calendar-slot-sync", "setup", "--no-edit"],
+        vec!["calendar-slot-sync", "init", "--no-edit"],
+        vec!["calendar-slot-sync", "setup-config", "--no-edit"],
+        vec!["calendar-slot-sync", "update"],
+        vec!["calendar-slot-sync", "update", "--automatic"],
+    ] {
+        if args[1].starts_with("--") {
+            let error = Cli::try_parse_from(args).err().unwrap();
+            assert!(matches!(
+                error.kind(),
+                clap::error::ErrorKind::DisplayHelp | clap::error::ErrorKind::DisplayVersion
+            ));
+        } else {
+            assert!(Cli::try_parse_from(args).is_ok());
+        }
+    }
+}

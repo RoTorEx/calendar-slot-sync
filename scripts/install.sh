@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 set -eu
 
-repo="${CALENDAR_SLOT_SYNC_INSTALL_REPO:-${CALENDAR_SLOT_SYNC_RELEASE_REPO:-}}"
+repo="${CALENDAR_SLOT_SYNC_INSTALL_REPO:-${CALENDAR_SLOT_SYNC_RELEASE_REPO:-RoTorEx/calendar-slot-sync}}"
 version="${CALENDAR_SLOT_SYNC_VERSION:-latest}"
 install_dir="${CALENDAR_SLOT_SYNC_INSTALL_DIR:-$HOME/.config/calendar-sync}"
 config_dir="${CALENDAR_SLOT_SYNC_CONFIG_DIR:-$HOME/.config/calendar-sync}"
@@ -71,6 +71,16 @@ fi
 tar -xzf "$temp_dir/$archive" -C "$temp_dir" calendar-slot-sync calendar-slot-sync.example.toml
 [ -x "$temp_dir/calendar-slot-sync" ] || { echo "ERROR: archive does not contain calendar-slot-sync" >&2; exit 1; }
 [ -f "$temp_dir/calendar-slot-sync.example.toml" ] || { echo "ERROR: archive does not contain calendar-slot-sync.example.toml" >&2; exit 1; }
+
+actual_version="$("$temp_dir/calendar-slot-sync" -V)"
+printf '%s\n' "$actual_version" | grep -Eq '^calendar-slot-sync [0-9]+\.[0-9]+\.[0-9]+$' || {
+    echo "ERROR: downloaded binary returned an invalid version" >&2; exit 1;
+}
+if [ "$version" != latest ]; then
+    [ "$actual_version" = "calendar-slot-sync ${version#v}" ] || {
+        echo "ERROR: downloaded version differs from requested version" >&2; exit 1;
+    }
+fi
 
 mkdir -p "$install_dir/bin" "$config_dir"
 chmod 0700 "$install_dir" "$config_dir"
