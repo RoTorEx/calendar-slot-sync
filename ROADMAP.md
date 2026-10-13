@@ -9,13 +9,14 @@
 Rust CLI: setup/config/home/version/update, demo, doctor, dry-run, sync и run.
 В TOML можно задать источники, назначение и явные маршруты [[routes]].
 Новый шаблон задаёт source_a → destination и source_b → destination.
-Есть обработка повторений, приватные Busy-копии, read-back и восстановление.
+Есть сервисный и пользовательский OAuth доступ, отдельный вход по аккаунтам
+и автоматическое обновление OAuth access tokens. Есть обработка повторений, приватные Busy-копии, read-back и восстановление.
 Существующий четырёхаккаунтный offline demo сохранён как проверка движка.
 
 ## Осталось для рабочего результата
 
 Настроить доступ к трём рабочим аккаунтам, выбрать календарь назначения,
-проверить реальную доступность destination, оба маршрута и автономный запуск.
+проверить реальную доступность destination, оба маршрута при запущенном CLI run. Автозапуск отложен.
 Доступ и эксплуатация ещё не подтверждены. Публичный репозиторий —
 [RoTorEx/calendar-slot-sync](https://github.com/RoTorEx/calendar-slot-sync); выпуски доступны на странице
 [Releases](https://github.com/RoTorEx/calendar-slot-sync/releases).

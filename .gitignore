@@ -30,3 +30,7 @@ service-account*.json
 /calendar-slot-sync
 
 /.calendar-slot-sync-update.lock
+
+# Google Desktop OAuth clients and per-account tokens
+/oauth-client*.json
+/oauth-tokens/
