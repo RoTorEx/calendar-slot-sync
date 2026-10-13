@@ -2,7 +2,7 @@
 # Relative paths are resolved relative to this config file.
 service_account_key = "secrets/service-account.json"
 # Keep this stable. Changing it makes existing clones belong to another instance.
-namespace = "calendar-slot-sync-personal"
+namespace = "calendar-slot-sync-work"
 # Explicit operator choices; these are example values, not settled product rules.
 horizon_days = 30
 poll_seconds = 60
@@ -10,14 +10,32 @@ poll_seconds = 60
 # "busy": include all-day Busy events, excluding birthday and workingLocation types.
 all_day_policy = "out_of_office_only"
 
+# Mirrors Busy intervals only, following moves and deletions.
 [[accounts]]
-name = "personal-a"
-owner_email = "calendar-example-03@example.invalid"
-source = "calendar-example-03@example.invalid"
-target = "calendar-example-04@example.invalid"
+name = "source_a"
+owner_email = "REPLACE-source_a@example.com"
+source = "REPLACE-source_a-CALENDAR-ID"
 
 [[accounts]]
-name = "personal-b"
-owner_email = "calendar-example-05@example.invalid"
-source = "calendar-example-05@example.invalid"
-target = "calendar-example-06@example.invalid"
+name = "source_b"
+owner_email = "REPLACE-source_b@example.com"
+source = "REPLACE-source_b-CALENDAR-ID"
+
+[[accounts]]
+name = "destination"
+owner_email = "REPLACE-destination@example.com"
+target = "REPLACE-destination-CALENDAR-ID"
+
+[[routes]]
+from = "source_a"
+to = "destination"
+# "masked" uses title; "original" preserves the source event title only.
+mode = "masked"
+title = "Busy"
+
+[[routes]]
+from = "source_b"
+to = "destination"
+# "masked" uses title; "original" preserves the source event title only.
+mode = "masked"
+title = "Busy"
