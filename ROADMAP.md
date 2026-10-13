@@ -18,9 +18,11 @@ The existing four-account offline demo is kept as an engine check.
 
 OAuth login, source reads, and owner/write permission on the destination primary calendar
 are verified. The user now requests a separate calendar-slot-sync calendar inside destination;
-configure its real ID, then verify actual writes, destination's real availability, colleague invitation delivery,
-and both routes with CLI run running. Autostart is deferred.
-Applied synchronization and colleague calendar availability are not confirmed yet. Public repository:
+global mirror_calendar_name now resolves it. Eight copies were saved and read back
+in the two-day live trial, and periodic CLI run is active. Verify destination's real
+availability, colleague invitation delivery and acceptance, and remaining live
+movement/cancellation scenarios. Autostart is deferred.
+Aggregated account availability and the colleague's busy time are not confirmed yet. Public repository:
 [RoTorEx/calendar-slot-sync](https://github.com/RoTorEx/calendar-slot-sync); releases are available on the
 [Releases](https://github.com/RoTorEx/calendar-slot-sync/releases) page.
 

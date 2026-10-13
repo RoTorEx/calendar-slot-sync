@@ -4,12 +4,9 @@ Scope: **source_a & source_b → destination**. Rules: [BUSINESS.md](BUSINESS.md
 
 ## Verify the result and launch
 
-- [ ] Obtain the Calendar ID of the separate calendar-slot-sync calendar inside destination
-  and verify its owner/write permission; both routes must use this destination.
-
 - [ ] Verify destination availability from a real work scenario according to
   [business/validation.md](business/validation.md).
-- [ ] Go through creation, repeated pass, move, deletion, recurrences, and
+- [ ] Check live movement, deletion, recurrence exceptions, and
   restart separately for source_a → destination and source_b → destination.
 - [ ] Agree on all-day, tentative, and how to detect a stop.
 - [ ] With a real colleague email configured for source_a → destination, verify invitation
