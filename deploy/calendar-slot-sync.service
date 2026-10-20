@@ -1,20 +1,24 @@
 [Unit]
-Description=Calendar Slot Sync calendar synchronization
+Description=Calendar Slot Sync single synchronization pass
 Wants=network-online.target
 After=network-online.target
+Conflicts=calendar-slot-sync.service
 
 [Service]
-Type=simple
+Type=oneshot
 User=calendar-slot-sync
 Group=calendar-slot-sync
 Environment=HOME=/srv/example-calendar-sync
+Environment=CALENDAR_SLOT_SYNC_CONFIG=/srv/example-calendar-sync/.config/calendar-sync/config.toml
+Environment=CALENDAR_SLOT_SYNC_STATE=/srv/example-calendar-sync/calendar-slot-sync/state.sqlite3
+Environment=CALENDAR_SLOT_SYNC_LOGS=/srv/example-calendar-sync/calendar-slot-sync/logs
 Environment=CALENDAR_SLOT_SYNC_HEALTH_DIR=/srv/example-calendar-sync/health
+Environment=PYTHONDONTWRITEBYTECODE=1
 WorkingDirectory=/srv/example-calendar-sync
-ExecStart=/srv/example-calendar-sync/.config/calendar-sync/bin/calendar-slot-sync --config /srv/example-calendar-sync/.config/calendar-sync/config.toml run
-Restart=always
-RestartSec=30
+ExecStart=/opt/calendar-slot-sync/current/venv/bin/calendar-slot-sync sync --apply --scheduled --json
+TimeoutStartSec=10min
 TimeoutStopSec=120
-UMask=0022
+UMask=0077
 MemoryMax=256M
 CPUQuota=20%
 TasksMax=32
@@ -31,6 +35,3 @@ LockPersonality=yes
 CapabilityBoundingSet=
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 ReadWritePaths=/srv/example-calendar-sync
-
-[Install]
-WantedBy=multi-user.target
