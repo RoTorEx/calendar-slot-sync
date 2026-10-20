@@ -1,4 +1,4 @@
-# Calendar Slot Sync product rules
+# SlotSync product rules
 
 ## Purpose and scope
 

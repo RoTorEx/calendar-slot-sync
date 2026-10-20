@@ -6,14 +6,14 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from calendar_slot_sync.config import Config, SyncError
-from calendar_slot_sync.demo import Memory, fixture, run
-from calendar_slot_sync.model import Busy, KEY, digest, instant, normalize_time, owned, source_busy
-from calendar_slot_sync.planner import plan
-from calendar_slot_sync.storage import State, atomic_json, lock
-from calendar_slot_sync import health, oauth
-from calendar_slot_sync.google import Google
-from calendar_slot_sync.runner import sync
+from slot_sync.config import Config, SyncError
+from slot_sync.demo import Memory, fixture, run
+from slot_sync.model import Busy, KEY, digest, instant, normalize_time, owned, source_busy
+from slot_sync.planner import plan
+from slot_sync.storage import State, atomic_json, lock
+from slot_sync import health, oauth
+from slot_sync.google import Google
+from slot_sync.runner import sync
 
 
 class DomainTests(unittest.TestCase):
@@ -207,7 +207,7 @@ class PersistenceTests(unittest.TestCase):
     def test_audit_failure_stops_before_any_mutation(self):
         cfg, api = fixture()
         with tempfile.TemporaryDirectory() as d:
-            with patch('calendar_slot_sync.runner.Config.load', return_value=cfg), patch('calendar_slot_sync.runner.Google', return_value=api), patch('calendar_slot_sync.runner.audit', side_effect=OSError('disk full')):
+            with patch('slot_sync.runner.Config.load', return_value=cfg), patch('slot_sync.runner.Google', return_value=api), patch('slot_sync.runner.audit', side_effect=OSError('disk full')):
                 api.resolve = lambda: api
                 with self.assertRaises(OSError):
                     sync(Path(d) / 'config.toml', Path(d) / 'state.sqlite3', Path(d) / 'logs', apply=True)
@@ -350,7 +350,7 @@ class MigrationTests(unittest.TestCase):
         api.resolve = lambda: api
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / 'state.sqlite3'
-            with patch('calendar_slot_sync.runner.Config.load', return_value=cfg), patch('calendar_slot_sync.runner.Google', return_value=api):
+            with patch('slot_sync.runner.Config.load', return_value=cfg), patch('slot_sync.runner.Google', return_value=api):
                 result = sync(Path(d) / 'config.toml', path, Path(d) / 'logs', apply=True)
             self.assertEqual(result['changes']['unchanged'], 12)
             s = State(path)

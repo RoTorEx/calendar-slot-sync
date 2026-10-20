@@ -1,5 +1,5 @@
 [Unit]
-Description=Calendar Slot Sync single synchronization pass
+Description=SlotSync single synchronization pass
 Wants=network-online.target
 After=network-online.target
 Conflicts=calendar-slot-sync.service
@@ -9,13 +9,13 @@ Type=oneshot
 User=calendar-slot-sync
 Group=calendar-slot-sync
 Environment=HOME=/srv/example-calendar-sync
-Environment=CALENDAR_SLOT_SYNC_CONFIG=/srv/example-calendar-sync/.config/calendar-sync/config.toml
-Environment=CALENDAR_SLOT_SYNC_STATE=/srv/example-calendar-sync/calendar-slot-sync/state.sqlite3
-Environment=CALENDAR_SLOT_SYNC_LOGS=/srv/example-calendar-sync/calendar-slot-sync/logs
-Environment=CALENDAR_SLOT_SYNC_HEALTH_DIR=/srv/example-calendar-sync/health
+Environment=SLOT_SYNC_CONFIG=/srv/example-calendar-sync/.config/calendar-sync/config.toml
+Environment=SLOT_SYNC_STATE=/srv/example-calendar-sync/slot-sync/state.sqlite3
+Environment=SLOT_SYNC_LOGS=/srv/example-calendar-sync/slot-sync/logs
+Environment=SLOT_SYNC_HEALTH_DIR=/srv/example-calendar-sync/health
 Environment=PYTHONDONTWRITEBYTECODE=1
 WorkingDirectory=/srv/example-calendar-sync
-ExecStart=/opt/calendar-slot-sync/current/venv/bin/calendar-slot-sync sync --apply --scheduled --json
+ExecStart=/opt/slot-sync/current/venv/bin/slot-sync sync --apply --scheduled --json
 TimeoutStartSec=10min
 TimeoutStopSec=120
 UMask=0077
