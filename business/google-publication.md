@@ -1,0 +1,42 @@
+# Google setup and publication
+
+The Google Cloud project, service identity, OAuth Desktop client and individual
+account grants are separate objects. A service-account key is not an OAuth client
+JSON and does not replace user consent or corporate calendar sharing permission.
+A project name or service-account name change must preserve the active calendar
+configuration and existing credentials unless a separate migration is authorized.
+
+## Public information
+
+Maintain the [app description](../publication/APP.md) and [privacy policy](../PRIVACY.md)
+in this repository. Exclude credentials, calendar data and operator details.
+
+## OAuth preparation
+
+Prepare a Desktop client in the intended project, keep its JSON in a protected
+credential directory and use separate token storage while validating a new client.
+Declare the actual runtime scopes: openid, userinfo.email,
+calendar.events.readonly, calendar.events and calendar.events.freebusy. Source
+accounts request read-only event access; configured destinations request event
+write access. Identity scopes verify the configured account. Declare any additional
+scope only when required by an enabled feature and represented in the app behavior.
+
+Audience Production and completed Google verification are different states.
+Production avoids the Testing-specific seven-day refresh-token limit; revocation,
+expiry and organization policy can still require another sign-in. Personal-use
+exceptions can permit operation with the unverified-app screen and user cap.
+See [Google verification exceptions](https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification#exceptions-to-verification-requirements).
+
+A complete verification request requires compliant branding, a suitable homepage
+and privacy policy, domain ownership, actual scope justification and a demonstration
+of the requested access. Google currently documents DNS-level Domain Property
+verification rather than URL-prefix verification for OAuth domain ownership:
+https://support.google.com/cloud/answer/13804266
+Do not mark the application verified before Google approves.
+
+## Login-only boundary
+
+Account login does not authorize synchronization. Inherit Calendar Slot Sync's route and
+privacy settings unchanged. Do not add personal-calendar routes or reconcile
+existing copies while preparing identity grants. Never switch from existing OAuth
+to a service-account key merely because a new service identity was created.
