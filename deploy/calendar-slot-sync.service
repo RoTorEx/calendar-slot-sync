@@ -1,0 +1,36 @@
+[Unit]
+Description=Calendar Slot Sync calendar synchronization
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=calendar-slot-sync
+Group=calendar-slot-sync
+Environment=HOME=/srv/example-calendar-sync
+Environment=CALENDAR_SLOT_SYNC_HEALTH_DIR=/srv/example-calendar-sync/health
+WorkingDirectory=/srv/example-calendar-sync
+ExecStart=/srv/example-calendar-sync/.config/calendar-sync/bin/calendar-slot-sync --config /srv/example-calendar-sync/.config/calendar-sync/config.toml run
+Restart=always
+RestartSec=30
+TimeoutStopSec=120
+UMask=0022
+MemoryMax=256M
+CPUQuota=20%
+TasksMax=32
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadWritePaths=/srv/example-calendar-sync
+
+[Install]
+WantedBy=multi-user.target
