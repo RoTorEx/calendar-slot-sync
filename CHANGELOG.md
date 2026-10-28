@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.12] - 2026-10-28
+
 - Move custom installations to a dedicated per-application directory and update path references.
 
 ## [0.2.11] - 2026-10-23
