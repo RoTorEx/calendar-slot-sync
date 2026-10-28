@@ -9,7 +9,7 @@ Type=oneshot
 User=calendar-slot-sync
 Group=calendar-slot-sync
 Environment=HOME=/srv/example-calendar-sync
-Environment=SLOT_SYNC_CONFIG=/srv/example-calendar-sync/.config/calendar-sync/config.toml
+Environment=SLOT_SYNC_CONFIG=/srv/example-calendar-sync/.calendar-slot-sync/config.toml
 Environment=SLOT_SYNC_STATE=/srv/example-calendar-sync/slot-sync/state.sqlite3
 Environment=SLOT_SYNC_LOGS=/srv/example-calendar-sync/slot-sync/logs
 Environment=SLOT_SYNC_HEALTH_DIR=/srv/example-calendar-sync/health

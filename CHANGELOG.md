@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Move custom installations to a dedicated per-application directory and update path references.
+
 ## [0.2.11] - 2026-10-23
 
 - Keep archive packaging compatible with the CI host Python while retaining one prepared package version.
