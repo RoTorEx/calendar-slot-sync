@@ -122,3 +122,8 @@ tags are retained locally without publishing old Rust releases in this repositor
 CI checks Linux and macOS, builds the wheel/source archive, installs the wheel
 in a clean environment, and publishes checksummed assets for release tags.
 No PyPI publication is configured.
+
+## Local installation
+
+Install the wheel in an isolated Python environment. Keep configuration,
+credentials and state outside the package directory during upgrades.
