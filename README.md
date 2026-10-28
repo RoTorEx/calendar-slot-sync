@@ -127,3 +127,8 @@ No PyPI publication is configured.
 
 Install the wheel in an isolated Python environment. Keep configuration,
 credentials and state outside the package directory during upgrades.
+
+## Local usage logs
+
+See [usage logging](docs/usage-logging.md) for product events, privacy, paths,
+rotation and interpretation limits.
