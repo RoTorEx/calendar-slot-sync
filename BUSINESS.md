@@ -74,12 +74,12 @@ after migration acceptance. The only installed Python environment is `/opt/slot-
 that copy. Code rollback reinstalls an earlier compatible published version;
 the Mac daemon stays absent.
 
-The health schema remains version 1 for Telegram Assistant compatibility.
+The health schema remains version 1 for existing safe monitoring consumers.
 Successful scheduled passes advance last_success_at; failed passes preserve it.
-Explicit reauthorization is distinct from generic sync failure. Existing monitor
-thresholds remain owned by Telegram Assistant: immediate reauthorization/missing
-state detection, and overdue after two polling intervals. A complete VPS outage
-requires monitoring outside that VPS.
+Explicit reauthorization is distinct from generic sync failure. A monitor can read
+the safe health report to detect missing or overdue passes and recovery.
+The report excludes credentials and calendar contents. A complete VPS
+outage requires monitoring outside that VPS.
 
 Implementation: config.py validates contracts; model.py owns identities/privacy;
 planner.py computes changes; google.py and oauth.py own provider boundaries;
