@@ -9,7 +9,9 @@ virtual environment; no system Python packages are overwritten.
 
 - Single installed environment: `/opt/slot-sync/venv`.
 - Installed package metadata records the version; Git/GitHub owns source history.
-- Existing config: `/srv/example-calendar-sync/.calendar-slot-sync/config.toml`.
+- Existing config: `/srv/example-calendar-sync/.config/calendar-sync/config.toml`.
+- Preserve the actual `SLOT_SYNC_CONFIG` selected by the installed systemd unit;
+  CLI home defaults do not authorize moving an existing service configuration.
 - Active OAuth client: `/srv/example-calendar-sync/slot-sync/secrets/oauth-client.json`.
 - Active per-account OAuth tokens: `/srv/example-calendar-sync/slot-sync/secrets/oauth/`.
 - Legacy credential files remain separate recovery material; production uses the
