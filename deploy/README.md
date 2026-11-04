@@ -1,24 +1,24 @@
 # Python deployment and Calendar Slot Sync replacement
 
-The intended target is the existing Linux VPS. Retain the calendar-slot-sync service user,
-config, token files, namespace and safe health path so the Telegram bot requires
-no mount or configuration change. Python is installed in one isolated
+The intended target is the existing Linux VPS. Retain the calendar-slot-sync Unix UID, token contents, namespace and managed-event IDs.
+The VPS service room is /srv/slot-sync with runtime/, config/ and data/.
+Update health monitors and backup paths in the same migration. Python is installed in one isolated
 virtual environment; no system Python packages are overwritten.
 
 ## Paths
 
-- Single installed environment: `/opt/slot-sync/venv`.
+- Single installed environment: `/srv/slot-sync/runtime/venv`.
 - Installed package metadata records the version; Git/GitHub owns source history.
-- Existing config: `/srv/example-calendar-sync/.config/calendar-sync/config.toml`.
+- Existing config: `/srv/slot-sync/config/config.toml`.
 - Preserve the actual `SLOT_SYNC_CONFIG` selected by the installed systemd unit;
   CLI home defaults do not authorize moving an existing service configuration.
-- Active OAuth client: `/srv/example-calendar-sync/slot-sync/secrets/oauth-client.json`.
-- Active per-account OAuth tokens: `/srv/example-calendar-sync/slot-sync/secrets/oauth/`.
+- Active OAuth client: `/srv/slot-sync/config/secrets/oauth-client.json`.
+- Active per-account OAuth tokens: `/srv/slot-sync/config/secrets/oauth/`.
 - Legacy credential files remain separate recovery material; production uses the
   newly verified grants through the OAuth paths in the inherited config.
-- New private state: `/srv/example-calendar-sync/slot-sync/state.sqlite3`.
-- New private logs: `/srv/example-calendar-sync/slot-sync/logs`.
-- Existing public health: `/srv/example-calendar-sync/health/health.json`.
+- New private state: `/srv/slot-sync/data/state.sqlite3`.
+- New private logs: `/srv/slot-sync/data/logs`.
+- Existing public health: `/srv/slot-sync/data/health/health.json`.
 
 A release must include the wheel and SHA-256, matching units, and locked Python
 requirements. Use administrator-owned installation tooling outside the service
@@ -37,8 +37,8 @@ root-owned and the service cannot modify it.
 
 The legacy Calendar Slot Sync executable and systemd unit have been uninstalled after
 Python acceptance. The Unix identity and compatibility config/lock path remain
-because active data and health consumers use them. Do not delete those paths as
-part of application cleanup. The original local Rust checkout is also retired.
+because active data and health consumers use them. Preserve the Unix UID and stable event markers. The authorized room migration
+relocates config/state and updates all consumers after stopping the sole writer. The original local Rust checkout is also retired.
 
 1. Verify a published Python wheel, checksum and locked dependencies in temporary staging.
    Validate its installed version and package smoke behavior, then doctor/preview
@@ -48,7 +48,7 @@ part of application cleanup. The original local Rust checkout is also retired.
 4. Install units with `scripts/install-systemd.sh`. It also creates or repairs
    runtime and log directories with owner/group calendar-slot-sync and mode 0700. It does
    not start the timer or service.
-5. Install into `/opt/slot-sync/venv` and start
+5. Install into `/srv/slot-sync/runtime/venv` and start
    slot-sync.service. Read back a successful exit, fresh health and a no-change
    preview for stable source data.
 6. Enable slot-sync.timer with --now and verify its next activation. A subsequent
@@ -63,7 +63,7 @@ state. All protections are local to this VPS; no second writer host is supported
 
 Stop and disable slot-sync.timer, then stop slot-sync.service and verify no
 writer remains. Reinstall an earlier published Python version into the same
-`/opt/slot-sync/venv` that supports the current SQLite schema. Keep the current configuration and
+`/srv/slot-sync/runtime/venv` that supports the current SQLite schema. Keep the current configuration and
 latest OAuth files; do not overwrite rotated refresh tokens with stale recovery
 copies. Start the service and check its successful pass and fresh health before
 re-enabling the timer. Restoring the retired Rust application would be a separate
@@ -78,7 +78,7 @@ the service and timer. Token directories remain 0700. Production OAuth Audience
 status is a separate operator check; working refresh does not establish it.
 
 Update by verifying a published wheel in temporary staging, stopping the
-timer/pass, replacing the package in `/opt/slot-sync/venv`, then doing the same
+timer/pass, replacing the package in `/srv/slot-sync/runtime/venv`, then doing the same
 doctor/preview checks, starting and verifying. Remove temporary staging and any
 former release directories after success; keep one installed code copy.
 Code never self-updates. Back up SQLite using its online backup API or while the
