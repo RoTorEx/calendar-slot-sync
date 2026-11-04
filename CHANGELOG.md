@@ -2,8 +2,6 @@
 
 ## [Unreleased]
 
-- Place the VPS runtime, private configuration and state under /srv/slot-sync while retaining the existing Unix UID and managed calendar-event identities.
-
 ## [0.2.14] - 2026-10-31
 
 - Keep installation tooling outside the service environment; do not retain

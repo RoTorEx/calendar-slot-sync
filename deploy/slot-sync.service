@@ -8,14 +8,14 @@ Conflicts=calendar-slot-sync.service
 Type=oneshot
 User=calendar-slot-sync
 Group=calendar-slot-sync
-Environment=HOME=/srv/slot-sync
-Environment=SLOT_SYNC_CONFIG=/srv/slot-sync/config/config.toml
-Environment=SLOT_SYNC_STATE=/srv/slot-sync/data/state.sqlite3
-Environment=SLOT_SYNC_LOGS=/srv/slot-sync/data/logs
-Environment=SLOT_SYNC_HEALTH_DIR=/srv/slot-sync/data/health
+Environment=HOME=/srv/example-calendar-sync
+Environment=SLOT_SYNC_CONFIG=/srv/example-calendar-sync/.calendar-slot-sync/config.toml
+Environment=SLOT_SYNC_STATE=/srv/example-calendar-sync/slot-sync/state.sqlite3
+Environment=SLOT_SYNC_LOGS=/srv/example-calendar-sync/slot-sync/logs
+Environment=SLOT_SYNC_HEALTH_DIR=/srv/example-calendar-sync/health
 Environment=PYTHONDONTWRITEBYTECODE=1
-WorkingDirectory=/srv/slot-sync/runtime
-ExecStart=/srv/slot-sync/runtime/venv/bin/slot-sync sync --apply --scheduled --json
+WorkingDirectory=/srv/example-calendar-sync
+ExecStart=/opt/slot-sync/venv/bin/slot-sync sync --apply --scheduled --json
 TimeoutStartSec=10min
 TimeoutStopSec=120
 UMask=0077
@@ -34,4 +34,4 @@ RestrictSUIDSGID=yes
 LockPersonality=yes
 CapabilityBoundingSet=
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
-ReadWritePaths=/srv/slot-sync/config /srv/slot-sync/data
+ReadWritePaths=/srv/example-calendar-sync
