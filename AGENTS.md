@@ -39,3 +39,7 @@ This project uses committed local copies of the Vibecoding Kernel.
 - For CLI commands, local installation and releases, read README.md and the
   relevant scripts/* owner. Preserve the neighbouring CLI conventions documented
   there; documentation alone does not satisfy a request for a working CLI.
+- Before making the repository public or publishing a public release, read
+  `business/google-publication.md` and complete its content-and-history privacy
+  preflight. Public visibility authorization is not consent to expose private
+  identifiers or user data.

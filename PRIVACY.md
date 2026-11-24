@@ -29,7 +29,7 @@ OAuth credentials are stored on the operator's machine or server in protected
 files. Local persistent state stores event identities and synchronization pass
 records. Private audit logs can contain planned copy titles, times, calendar
 identifiers and configured guest addresses. These records are not uploaded to
-this public source repository by the application.
+the project source repository by the application.
 
 The application communicates with Google to authenticate and synchronize the
 configured calendars. An optional operator-configured monitor receives health

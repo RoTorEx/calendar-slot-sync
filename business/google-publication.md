@@ -11,6 +11,20 @@ configuration and existing credentials unless a separate migration is authorized
 Maintain the [app description](../publication/APP.md) and [privacy policy](../PRIVACY.md)
 in this repository. Exclude credentials, calendar data and operator details.
 
+## Repository and release privacy
+
+Before changing repository visibility to public or publishing a public release
+artifact, inspect the tracked content, full Git history and intended artifacts
+for organization names, account and calendar identifiers, private URLs,
+credentials, calendar contents and other user data. Use sanitized placeholders
+in public examples. Cleaning only the latest tree is insufficient when sensitive
+material remains in history; do not publish until both pass review.
+
+Keep private configuration, state, audit logs and operator recovery details out
+of publication. Confirm the intended repository or artifact destination and its
+visibility after the authorized change. A request for public visibility does not
+by itself authorize exposing the private identifiers or user data found above.
+
 ## OAuth preparation
 
 Prepare a Desktop client in the intended project, keep its JSON in a protected
