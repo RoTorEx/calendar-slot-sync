@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.15] - 2026-11-30
+
 - Use a private root `config.toml` in source checkouts and ship the same neutral
   example in the wheel. Preserve explicit config paths on installed services.
 - Configure the named-calendar and CLI status time zone in TOML. The formatted
