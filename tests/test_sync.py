@@ -156,7 +156,7 @@ class ConfigurationTests(unittest.TestCase):
         cfg, _ = fixture()
         cfg.auth = 'oauth'
         cfg.routes = [cfg.routes[0]]
-        for guests in [[cfg.accounts[0]['owner_email']], ['a@b.com', 'A@b.com'], ['bad email@b.com']]:
+        for guests in [[cfg.accounts[0]['owner_email']], ['a@example.invalid', 'A@example.invalid'], ['bad email@example.invalid']]:
             cfg.routes[0]['attendees'] = guests
             with self.assertRaises(SyncError):
                 cfg.validate()
@@ -280,6 +280,21 @@ class ApiTests(unittest.TestCase):
         replies = iter([(200, {'items': [], 'nextPageToken': 'p'}), (503, {})])
         with self.assertRaises(SyncError):
             self.api(lambda *_a, **_k: next(replies)).clones('target', 'ns')
+
+    def test_new_named_calendar_uses_configured_time_zone(self):
+        cfg, _ = fixture()
+        calendar = {'id': 'secondary', 'summary': 'Example mirror', 'timeZone': 'Asia/Tokyo'}
+        replies = iter([(200, {'items': []}), (200, calendar), (200, calendar)])
+
+        def transport(method, _url, **kwargs):
+            if method == 'POST':
+                self.assertEqual(kwargs['payload'], {'summary': 'Example mirror', 'timeZone': 'Asia/Tokyo'})
+            return next(replies)
+
+        api = self.api(transport)
+        api.cfg = Config(dict(cfg.data, time_zone='Asia/Tokyo'), cfg.path)
+        api.tokens['account:destination'] = 'target-token'
+        self.assertEqual(api.named_calendar('destination', 'Example mirror', True), ('secondary', True))
 
     def test_source_and_retired_mutation_allowlists(self):
         api = self.api(lambda *_a, **_k: self.fail('network called'))

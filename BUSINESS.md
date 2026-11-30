@@ -2,11 +2,10 @@
 
 ## Purpose and scope
 
-A personal scheduled automation that reflects source_a and source_b busy intervals
-into the explicit destination primary calendar. The user needs colleagues and
-booking tools to see occupied time. A secondary-calendar experiment failed that
-real scheduling check; do not move copies back to a secondary calendar to hide
-visual duplicates. Dato's display filters exclude the configured source prefixes.
+A scheduled automation that reflects busy intervals into operator-selected
+destination calendars. A destination's primary calendar can block time for its
+account in booking tools. A secondary mirror displays copies independently.
+Check availability from the booking tool when account-wide blocking is required.
 
 The Python migration imports the existing Calendar Slot Sync configuration without changing
 routes, prefixes, visibility, guest rules, all-day behavior, namespace or managed
@@ -61,25 +60,22 @@ reflection, not bidirectional editing of shared meeting entities.
 
 ## Operating contract
 
-Only one VPS writes the production namespace. Local config and state locks
-prevent overlapping cooperating processes on that host, including the old Rust
-config lock during migration. Random schedule offsets do not establish mutual
-exclusion across machines. Google credentials and public health are separate.
+Only one host may write a namespace. Local config and state locks prevent
+overlapping cooperating processes on that host, including the old Rust config
+lock during migration. Random schedule offsets do not establish mutual exclusion
+across machines. Google credentials and exported health are separate.
 
-The existing horizon is 14 days and polling interval 1800 seconds. The accepted
-horizon range is one to thirty days; the current interval keeps source changes
-within the next half-hour pass, subject to API availability and pass duration.
-Systemd owns scheduling and boot activation. The Rust writer was uninstalled
-after migration acceptance. The only installed Python environment is `/opt/slot-sync/venv`; updates replace
-that copy. Code rollback reinstalls an earlier compatible published version;
-the Mac daemon stays absent.
+The private config sets a horizon of one to thirty days and a positive polling
+interval in seconds. When systemd schedules passes, keep its timer aligned with
+the interval used by the health report. Changes propagate on the next successful
+pass, subject to API availability and pass duration.
 
 The health schema remains version 1 for existing safe monitoring consumers.
 Successful scheduled passes advance last_success_at; failed passes preserve it.
-Explicit reauthorization is distinct from generic sync failure. A monitor can read
-the safe health report to detect missing or overdue passes and recovery.
-The report excludes credentials and calendar contents. A complete VPS
-outage requires monitoring outside that VPS.
+Explicit reauthorization is distinct from generic sync failure. A monitor can
+read the schema-v1 report to detect errors, missing state, overdue passes and
+recovery. It receives no OAuth credentials or calendar contents. A complete
+host outage requires monitoring outside that host.
 
 Implementation: config.py validates contracts; model.py owns identities/privacy;
 planner.py computes changes; google.py and oauth.py own provider boundaries;

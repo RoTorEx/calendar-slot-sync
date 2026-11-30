@@ -1,11 +1,10 @@
 """Interactive kernel-compliant release preparation and explicit push."""
-from datetime import datetime
+from datetime import date
 from pathlib import Path
 import re
 import subprocess
 import sys
 import tomllib
-from zoneinfo import ZoneInfo
 
 
 def git(*args):
@@ -44,8 +43,8 @@ else:
     text = p.read_text()
     if text.count('## [Unreleased]') != 1:
         raise SystemExit('Expected one Unreleased section')
-    date = datetime.now(ZoneInfo('Europe/Warsaw')).date().isoformat()
-    p.write_text(text.replace('## [Unreleased]', f'## [Unreleased]\n\n## [{version}] - {date}', 1))
+    release_date = date.today().isoformat()
+    p.write_text(text.replace('## [Unreleased]', f'## [Unreleased]\n\n## [{version}] - {release_date}', 1))
     run('uv', 'lock')
     run('make', 'check')
     run('git', 'add', 'pyproject.toml', 'uv.lock', 'src/slot_sync/__init__.py', 'CHANGELOG.md')

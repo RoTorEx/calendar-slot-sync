@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import re
 import tomllib
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 
 class SyncError(Exception):
@@ -24,13 +25,17 @@ class Config:
     def __init__(self, data, path):
         self.data = deepcopy(data)
         self.path = Path(path).resolve()
-        known_keys(data, 'service_account_key auth oauth namespace mirror_calendar_name horizon_days poll_seconds all_day_policy accounts routes auto_update')
+        known_keys(data, 'service_account_key auth oauth namespace mirror_calendar_name horizon_days poll_seconds all_day_policy accounts routes auto_update time_zone')
         self.namespace = data.get('namespace', '')
         self.horizon_days = data.get('horizon_days', 0)
         self.poll_seconds = data.get('poll_seconds', 0)
         self.policy = data.get('all_day_policy')
         self.auth = data.get('auth', 'service_account')
         self.mirror_name = data.get('mirror_calendar_name')
+        try:
+            self.time_zone = ZoneInfo(data.get('time_zone', 'UTC'))
+        except (TypeError, ValueError, ZoneInfoNotFoundError):
+            raise SyncError('time_zone must be a valid IANA time zone') from None
         self.accounts = self.data.get('accounts', [])
         for a in self.accounts:
             known_keys(a, 'auth name owner_email source target retired_targets')

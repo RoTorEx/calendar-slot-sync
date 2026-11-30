@@ -1,4 +1,4 @@
-"""Schema-v1 health compatible with the existing Telegram monitor."""
+"""Schema-v1 health for external monitoring."""
 import json
 from pathlib import Path
 from . import __version__

@@ -1,85 +1,46 @@
-# Python deployment and Calendar Slot Sync replacement
+# Run SlotSync with systemd
 
-The intended target is the existing Linux VPS. Retain the calendar-slot-sync service user,
-config, token files, namespace and safe health path so the Telegram bot requires
-no mount or configuration change. Python is installed in one isolated
-virtual environment; no system Python packages are overwritten.
+The example units run one synchronization pass per timer activation. The
+example cadence is 15 minutes, matching `poll_seconds = 900` in the root
+[configuration example](../config.example.toml). Configure a single writer
+for each namespace.
 
-## Paths
+## New installation
 
-- Single installed environment: `/opt/slot-sync/venv`.
-- Installed package metadata records the version; Git/GitHub owns source history.
-- Existing config: `/srv/example-calendar-sync/.config/calendar-sync/config.toml`.
-- Preserve the actual `SLOT_SYNC_CONFIG` selected by the installed systemd unit;
-  CLI home defaults do not authorize moving an existing service configuration.
-- Active OAuth client: `/srv/example-calendar-sync/slot-sync/secrets/oauth-client.json`.
-- Active per-account OAuth tokens: `/srv/example-calendar-sync/slot-sync/secrets/oauth/`.
-- Legacy credential files remain separate recovery material; production uses the
-  newly verified grants through the OAuth paths in the inherited config.
-- New private state: `/srv/example-calendar-sync/slot-sync/state.sqlite3`.
-- New private logs: `/srv/example-calendar-sync/slot-sync/logs`.
-- Existing public health: `/srv/example-calendar-sync/health/health.json`.
+1. Create a dedicated `slot-sync` system user and group. Install the verified
+   wheel in an isolated environment. The example unit expects its executable
+   at `/opt/slot-sync/venv/bin/slot-sync`.
+2. Create the private state directory, `/var/lib/slot-sync` on a standard
+   system installation, with mode 0700 and ownership for the service user.
+   Set up `config.toml` there as that user and enter the actual account and
+   route settings. Store OAuth files or service keys in its protected
+   `secrets/` directory. The service creates state and logs in its state
+   directory and publishes health under `health/`.
+3. Run `scripts/install-systemd.sh` as an administrator to stage missing
+   units. Use local systemd drop-ins for a different user, a different
+   executable or config path, a health consumer, or a different cadence.
+   Align the timer and `poll_seconds` when scheduling at another interval.
+4. Run `doctor` and `preview` as the service user with the same config and
+   environment the service will use. After verifying read/write roles and the
+   proposed actions, stop other writers, enable the timer and inspect the
+   next pass and health report.
 
-A release must include the wheel and SHA-256, matching units, and locked Python
-requirements. Use administrator-owned installation tooling outside the service
-environment, targeting its interpreter with pip's `--python` option. Install the
-exported hashed lock, then the wheel with `--no-deps`. Use the published
-`slot_sync-<version>-requirements.txt` with `--require-hashes`, rather than
-resolving dependencies again from the wheel. Do not retain pip or its vendored
-packages in the service environment; the application does not use them. Keep
-temporary installation tooling private and remove it after verification. Read back the installed
-application and pyasn1 versions, run the offline demo and tests, then live doctor
-and preview. Credentials
-must remain readable only by the intended service identity. Release code is
-root-owned and the service cannot modify it.
+Use the published hashed requirements with `--require-hashes`, then install
+the wheel with `--no-deps`. The published wheel checksum covers the wheel
+bytes. Keep installer tooling outside the service environment.
 
-## Active production and updates
+## Existing installation
 
-The legacy Calendar Slot Sync executable and systemd unit have been uninstalled after
-Python acceptance. The Unix identity and compatibility config/lock path remain
-because active data and health consumers use them. Do not delete those paths as
-part of application cleanup. The original local Rust checkout is also retired.
+The installer preserves existing units in `/etc/systemd/system` and their
+settings. Keep the current service identity, explicit `SLOT_SYNC_CONFIG`,
+credentials, state, and health paths when replacing the wheel. Keep any
+site-specific units and drop-ins outside the repository. For a unit change,
+review the installed unit and drop-ins before staging it.
 
-1. Verify a published Python wheel, checksum and locked dependencies in temporary staging.
-   Validate its installed version and package smoke behavior, then doctor/preview
-   against the intended private configuration. Source calendars stay read-only.
-2. Preserve configuration, current OAuth credentials, health and an SQLite backup.
-3. Stop slot-sync.timer and the active pass; verify no writer remains.
-4. Install units with `scripts/install-systemd.sh`. It also creates or repairs
-   runtime and log directories with owner/group calendar-slot-sync and mode 0700. It does
-   not start the timer or service.
-5. Install into `/opt/slot-sync/venv` and start
-   slot-sync.service. Read back a successful exit, fresh health and a no-change
-   preview for stable source data.
-6. Enable slot-sync.timer with --now and verify its next activation. A subsequent
-   oneshot pass must reconcile without creating extra copies.
-
-The timer runs every half hour. Persistent=true catches missed activation on
-restart; systemd does not overlap instances of the same oneshot service. The
-application additionally locks its canonical compatibility config and SQLite
-state. All protections are local to this VPS; no second writer host is supported.
-
-## Python rollback
-
-Stop and disable slot-sync.timer, then stop slot-sync.service and verify no
-writer remains. Reinstall an earlier published Python version into the same
-`/opt/slot-sync/venv` that supports the current SQLite schema. Keep the current configuration and
-latest OAuth files; do not overwrite rotated refresh tokens with stale recovery
-copies. Start the service and check its successful pass and fresh health before
-re-enabling the timer. Restoring the retired Rust application would be a separate
-installation, not an existing service that can simply be restarted.
-
-## Reauthorization and updates
-
-Stop the timer and active pass before replacing a credential. Sign in locally
-using the existing Desktop OAuth client and intended account, transfer only that
-account file atomically with owner calendar-slot-sync and mode 0600, run doctor, then start
-the service and timer. Token directories remain 0700. Production OAuth Audience
-status is a separate operator check; working refresh does not establish it.
-
-Update by verifying a published wheel in temporary staging, stopping the
-timer/pass, replacing the package in `/opt/slot-sync/venv`, then doing the same
-doctor/preview checks, starting and verifying. Remove temporary staging and any
-former release directories after success; keep one installed code copy.
-Code never self-updates. Back up SQLite using its online backup API or while the
-writer is stopped, alongside configuration and appropriately protected secrets.
+Stop the timer and its active pass before replacing the release or its
+credentials. Verify the installed version and run an offline demo, then
+`doctor` and `preview` with the configured service identity. Check a
+successful pass and fresh health when restarting. For rollback, install an
+earlier compatible wheel while retaining the current config, OAuth grants and
+SQLite state. Back up SQLite using its online backup API or while the writer
+is stopped.

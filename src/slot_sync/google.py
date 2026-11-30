@@ -195,10 +195,11 @@ class Google:
             require(not calendar.get('primary') and calendar.get('accessRole') == 'owner', 'Named mirror must be an owned secondary calendar')
         else:
             require(create, 'Named mirror is missing; run calendar ensure explicitly')
-            status, calendar = self.request(key, 'POST', 'calendars', payload={'summary': name, 'timeZone': 'Europe/Warsaw'})
+            time_zone = self.cfg.time_zone.key
+            status, calendar = self.request(key, 'POST', 'calendars', payload={'summary': name, 'timeZone': time_zone})
             require(200 <= status < 300 and calendar.get('id'), 'Calendar creation failed; inspect before retrying')
             status, check = self.request(key, 'GET', 'calendars/' + quote(calendar['id'], safe=''))
-            require(status == 200 and check.get('id') == calendar['id'] and check.get('summary') == name and check.get('timeZone') == 'Europe/Warsaw', 'Created calendar differs on read-back')
+            require(status == 200 and check.get('id') == calendar['id'] and check.get('summary') == name and check.get('timeZone') == time_zone, 'Created calendar differs on read-back')
         calendar_id = calendar.get('id')
         require(calendar_id and calendar_id != 'primary', 'Named mirror needs an explicit calendar ID')
         self.tokens[calendar_id] = self.tokens[key]

@@ -1,7 +1,7 @@
 """One executable for operators and the system scheduler."""
 import argparse
-from datetime import datetime
-from importlib.resources import files
+from datetime import timezone
+from importlib.metadata import PackageNotFoundError, distribution
 import json
 import os
 from pathlib import Path
@@ -9,9 +9,9 @@ import signal
 import sqlite3
 import subprocess
 import sys
+from tempfile import NamedTemporaryFile
 import threading
 import time
-from zoneinfo import ZoneInfo
 from . import __version__, oauth
 from .config import Config, SyncError, require
 from .google import Google, http
@@ -19,9 +19,47 @@ from .model import digest, instant
 from .runner import sync
 
 
+def checkout_root():
+    source = Path(__file__).resolve().parents[1]
+    root = source.parent
+    if source.name == 'src' and (root / 'pyproject.toml').is_file():
+        return root
+    return None
+
+
+def read_example():
+    root = checkout_root()
+    example = root / 'config.example.toml' if root is not None else None
+    if root is None:
+        try:
+            installed_files = distribution('slot-sync').files or ()
+        except PackageNotFoundError:
+            installed_files = ()
+        for entry in installed_files:
+            if entry.parts[-3:] == ('share', 'slot-sync', 'config.example.toml'):
+                example = entry.locate()
+                break
+    require(example is not None and example.is_file(), 'Configuration example is missing from this installation')
+    return example.read_text(encoding='utf-8')
+
+
+def installed_home():
+    default = Path.home() / '.slot-sync'
+    executable = Path(sys.argv[0]).resolve()
+    if executable.parent.name == 'bin':
+        root = executable.parent.parent
+        marker = root / '.slot-sync-install'
+        if root == default or (marker.is_file() and not marker.is_symlink()):
+            return root
+    return default
+
+
 def paths(args):
-    home = Path(os.environ.get('SLOT_SYNC_HOME', Path.home() / '.slot-sync'))
-    config = Path(args.config or os.environ.get('SLOT_SYNC_CONFIG') or os.environ.get('CALENDAR_SLOT_SYNC_CONFIG') or home / 'config.toml')
+    configured_home = os.environ.get('SLOT_SYNC_HOME')
+    home = Path(configured_home) if configured_home else installed_home()
+    root = None if configured_home else checkout_root()
+    default_config = (root if root is not None else home) / 'config.toml'
+    config = Path(args.config or os.environ.get('SLOT_SYNC_CONFIG') or os.environ.get('CALENDAR_SLOT_SYNC_CONFIG') or default_config)
     state = Path(args.state or os.environ.get('SLOT_SYNC_STATE') or home / 'state.sqlite3')
     logs = Path(os.environ.get('SLOT_SYNC_LOGS', home / 'logs'))
     return home, config, state, logs
@@ -89,14 +127,22 @@ def _dispatch(args):
     if command in ('home', 'version'):
         return {'home': str(home)} if command == 'home' else {'name': 'SlotSync', 'version': __version__}
     if command in ('setup', 'init', 'setup-config'):
-        path.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-            with os.fdopen(fd, 'w') as f:
-                f.write(files('slot_sync').joinpath('example.toml').read_text())
-            created = True
-        except FileExistsError:
-            created = False
+        created = False
+        if not path.exists():
+            contents = read_example()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, suffix='.lock.tmp') as f:
+                f.write(contents)
+                f.flush()
+                os.fsync(f.fileno())
+                try:
+                    # Publish the complete file without replacing an existing config.
+                    os.link(f.name, path)
+                except FileExistsError:
+                    pass
+                else:
+                    created = True
+        require(path.is_file(), 'Config path does not name a regular file')
         if not args.no_edit and not getattr(args, 'json', False) and sys.stdin.isatty():
             edit(path)
         return {'config': str(path), 'created': created, 'existing_config_preserved': not created}
@@ -113,8 +159,12 @@ def _dispatch(args):
             health = None
         result = {'name': 'SlotSync', 'version': __version__, 'config': str(path), 'state': str(state), 'health': health}
         if health and health.get('last_success_at'):
-            local = instant(health['last_success_at']).astimezone(ZoneInfo('Europe/Warsaw'))
-            result['last_success_warsaw'] = local.strftime('%Y-%m-%d %H:%M:%S %Z (UTC%z)')
+            try:
+                time_zone = Config.load(path, validate=False).time_zone
+            except SyncError:
+                time_zone = timezone.utc
+            local = instant(health['last_success_at']).astimezone(time_zone)
+            result['last_success_local'] = local.strftime('%Y-%m-%d %H:%M:%S %Z (UTC%z)')
         return result
     if command == 'daemon':
         require(sys.platform.startswith('linux'), 'Use the installed Linux systemd timer; no Mac background writer is installed')

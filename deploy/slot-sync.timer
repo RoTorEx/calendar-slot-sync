@@ -1,8 +1,8 @@
 [Unit]
-Description=Run SlotSync every thirty minutes
+Description=Run scheduled SlotSync passes
 
 [Timer]
-OnCalendar=*-*-* *:00,30:00
+OnCalendar=*-*-* *:00/15:00
 Persistent=true
 AccuracySec=1s
 Unit=slot-sync.service

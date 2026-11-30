@@ -12,6 +12,7 @@ dist/
 .pytest_cache/
 .vibe/KERNEL_SOURCE
 config.toml
+config.lock
 secrets/
 *.sqlite3*
 *.log

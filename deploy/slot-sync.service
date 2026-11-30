@@ -6,15 +6,14 @@ Conflicts=calendar-slot-sync.service
 
 [Service]
 Type=oneshot
-User=calendar-slot-sync
-Group=calendar-slot-sync
-Environment=HOME=/srv/example-calendar-sync
-Environment=SLOT_SYNC_CONFIG=/srv/example-calendar-sync/.calendar-slot-sync/config.toml
-Environment=SLOT_SYNC_STATE=/srv/example-calendar-sync/slot-sync/state.sqlite3
-Environment=SLOT_SYNC_LOGS=/srv/example-calendar-sync/slot-sync/logs
-Environment=SLOT_SYNC_HEALTH_DIR=/srv/example-calendar-sync/health
+User=slot-sync
+Group=slot-sync
+StateDirectory=slot-sync
+StateDirectoryMode=0700
+Environment=SLOT_SYNC_HOME=%S/slot-sync
+Environment=SLOT_SYNC_HEALTH_DIR=%S/slot-sync/health
 Environment=PYTHONDONTWRITEBYTECODE=1
-WorkingDirectory=/srv/example-calendar-sync
+WorkingDirectory=%S/slot-sync
 ExecStart=/opt/slot-sync/venv/bin/slot-sync sync --apply --scheduled --json
 TimeoutStartSec=10min
 TimeoutStopSec=120
@@ -34,4 +33,3 @@ RestrictSUIDSGID=yes
 LockPersonality=yes
 CapabilityBoundingSet=
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
-ReadWritePaths=/srv/example-calendar-sync

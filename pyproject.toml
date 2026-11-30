@@ -15,5 +15,5 @@ slot-sync = "slot_sync.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
-[tool.setuptools.package-data]
-slot_sync = ["*.toml"]
+[tool.setuptools.data-files]
+"share/slot-sync" = ["config.example.toml"]

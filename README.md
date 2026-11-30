@@ -1,22 +1,13 @@
 # SlotSync
 
 Python CLI and scheduled automation for Google Calendar busy-time copies.
-The production routes are source_a and source_b into the explicit destination primary.
+The operator selects the source calendars, destinations and directed routes.
 Source calendars remain read-only. There is no web server or Docker requirement.
 
-This repository preserves Calendar Slot Sync's history, TOML routes, OAuth credential
-format and managed-event identities. Python is a fresh implementation; the
-Rust runtime and original local checkout were removed after migration acceptance.
-Legacy config paths and event markers remain compatible. The local config entrypoint is
-`~/.slot-sync/config.toml`. A retained config symlink may point to
-`~/.calendar-slot-sync/config.toml`; after moving a legacy installation, update
-that link instead of leaving it on a removed `.config/calendar-sync` path. Relative
-credential paths resolve beside the real configuration file. Retiring the old
-source repository does not authorize deleting that still-used private state.
- Current calendar behavior is
-specified in [BUSINESS.md](BUSINESS.md), server procedures in
-[deploy/README.md](deploy/README.md), and observed verification in
-[business/python-migration.md](business/python-migration.md).
+The Python implementation preserves Calendar Slot Sync's TOML format, OAuth credentials
+and managed-event identities. See [BUSINESS.md](BUSINESS.md) for calendar
+behavior, [deploy/README.md](deploy/README.md) for server installation, and
+[business/python-migration.md](business/python-migration.md) for migration rules.
 
 [Privacy information](PRIVACY.md) explains data access, storage and removal.
 Google setup and public app information are described in
@@ -36,15 +27,14 @@ make check
 make package-release
 ```
 
-The project lives under `personal/workflows/slot-sync`. Release packages
-are built under `~/construction_side/slot-sync/dist` by default.
+Release packages are built under `~/construction_side/slot-sync/dist` by default.
 
 ## Configuration and commands
 
 ```sh
 slot-sync setup --no-edit
 slot-sync config --edit
-slot-sync auth login --account source_a
+slot-sync auth login --account source-a
 slot-sync auth status --json
 slot-sync doctor --json
 slot-sync preview --details --json
@@ -58,20 +48,24 @@ work before or after the command. `init` and `setup-config` alias `setup`.
 `config --edit` uses VISUAL, EDITOR or vi as a single executable, without shell
 interpolation. Setup preserves an existing config.
 
-The default config is `~/.slot-sync/config.toml`; its directory
-can be changed with SLOT_SYNC_HOME. SLOT_SYNC_CONFIG and the
-legacy CALENDAR_SLOT_SYNC_CONFIG are supported. OAuth and service-key paths are resolved
-relative to the config file. The bundled example documents existing TOML fields.
-Production uses the existing explicit server config path rather than moving
-credentials during the runtime change. A private byte-for-byte import can be
-kept in `.local/calendar-slot-sync-import/config.toml`, with its relative `secrets` path
-linked to the existing protected credential store on that machine. `.local/`
-is ignored by Git. The import is not a new route configuration; validate it with
-the Python parser before changing any service entry point. Keep server config
-and credentials outside the installed release so replacing code preserves them.
+In a source checkout, the default is `config.toml` at the repository root,
+regardless of the working directory. `setup` copies the root
+[`config.example.toml`](config.example.toml) with permissions 0600.
+Enter the real account aliases and emails, calendar IDs, routes, visibility,
+guests and credential paths in that private file. Git ignores `config.toml`
+and `secrets/`. Relative credential paths resolve beside the actual config file.
+
+The CLI chooses `--config`, then `SLOT_SYNC_CONFIG`, then the legacy
+`CALENDAR_SLOT_SYNC_CONFIG` when set. With none of those set, an explicit `SLOT_SYNC_HOME`
+selects its own `config.toml`. A wheel installation defaults to
+`~/.slot-sync/config.toml` and brings the same example for `setup`.
+Installed services can keep their explicit config paths across package updates.
 
 `calendar ensure --account NAME` explicitly creates a named secondary calendar
 if configured and absent. Normal synchronization never creates calendars.
+The optional `time_zone` sets the time zone for newly created named calendars
+and the CLI's `last_success_local` status field. It defaults to `UTC`.
+Existing calendars and the health report's stored timestamps retain their time zones.
 `availability --account NAME --start RFC3339 --end RFC3339` compares primary,
 source and clone intervals; API results do not prove colleague UI behavior.
 
@@ -84,11 +78,10 @@ remove its local copy: the server may use the same refresh grant.
 
 ## Scheduling and persistence
 
-On the VPS, systemd runs `slot-sync sync --apply --scheduled --json`.
-The timer owns the schedule; the Python process exits after each pass. Current
-production cadence is every 30 minutes, preserving the previous schedule.
-Change both the timer and poll_seconds together when changing cadence: the
-health monitor derives its overdue threshold from poll_seconds.
+On Linux, systemd runs `slot-sync sync --apply --scheduled --json`.
+The timer owns the schedule and the process exits after each pass.
+Keep the timer cadence and `poll_seconds` in sync when changing either, since
+a health monitor uses `poll_seconds` to determine when a pass is overdue.
 
 SQLite contains durable creation IDs and pass outcomes. An uncertain insert
 reuses its saved ID; a confirmed deleted event receives a new ID for recreation.
@@ -101,7 +94,7 @@ public health snapshots.
 Applied passes acquire both the legacy config lock and the SQLite state's lock.
 All jobs must use the same state path. A preview reads without an apply lock,
 never creates state and never advances health. Locks are local to the host;
-multiple independent writable servers are unsupported. Only the VPS runs writes.
+multiple independent writable servers are unsupported. Use a single writer host.
 
 SLOT_SYNC_STATE, SLOT_SYNC_LOGS and SLOT_SYNC_HEALTH_DIR
 select persistent paths. CALENDAR_SLOT_SYNC_HEALTH_DIR remains accepted during migration.

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- Use a private root `config.toml` in source checkouts and ship the same neutral
+  example in the wheel. Preserve explicit config paths on installed services.
+- Configure the named-calendar and CLI status time zone in TOML. The formatted
+  status timestamp is now `last_success_local`.
+- Publish generic systemd units and preserve existing local units on install.
+- Remove live account, routing and deployment details from the examples and docs.
+
 ## [0.2.14] - 2026-10-31
 
 - Keep installation tooling outside the service environment; do not retain
@@ -30,9 +37,8 @@
 
 ## [0.2.9] - 2026-10-21
 
-- Prepare the private VPS runtime and log directories for the calendar-slot-sync service
-  identity during systemd installation, fixing permission-denied failures when
-  the runtime directory was previously staged by root.
+- Fix runtime directory permissions during systemd installation so the service
+  can create its state and logs.
 
 ## [0.2.8] - 2026-10-20
 
@@ -46,7 +52,7 @@
 
 - Replace the Rust runtime with a modular Python CLI and a systemd oneshot timer.
 - Preserve current routes, legacy event identities, title modes, guests, OAuth
-  credentials, privacy boundaries and schema-v1 Telegram monitoring.
+  credentials, privacy boundaries and schema-v1 monitoring.
 - Persist creation IDs in SQLite to reconcile uncertain insert outcomes without
   choosing a new ID on each retry; retain local single-writer locking.
 - Publish portable Python wheel/source artifacts with checksums and retain the
@@ -56,7 +62,7 @@
 ## [0.2.6] - 2026-10-20
 
 - Add Linux x86_64 release builds and a dedicated hardened systemd service.
-- Publish safe atomic applied-sync health for independent Telegram monitoring,
+- Publish safe atomic applied-sync health for independent monitoring,
   preserving last success across worker restarts.
 - Identify invalid OAuth refresh grants and the account requiring sign-in,
   without treating temporary network/server failures as expired authorization.
@@ -73,12 +79,10 @@
   visibility. Both remain Busy. Legacy route settings keep their previous
   behavior until changed explicitly.
 - Reconcile existing future copies in place when route mode changes, while
-  leaving ended copies untouched. The current work routes use visible mode.
+  leaving ended copies untouched.
 
 - Align periodic synchronization to clock boundaries after the immediate first pass;
   the new 30-minute template runs at :00 and :30 and skips missed boundaries.
-- Set the current work synchronization window to 14 days and its interval to
-  30 minutes.
 
 ## [0.2.4] - 2026-10-13
 
@@ -112,9 +116,9 @@
   mirrors to an explicit primary calendar. Read all calendars before writing,
   verify new copies before deleting old managed copies, and preserve foreign events.
   Retired calendars permit deletion only; source, primary and active IDs are excluded.
-- Fixed availability diagnostics to query the account primary even for destination-only
-  accounts. Documented the failed secondary availability check, primary configuration,
-  invitation replacement and Dato title exclusions for mirrored prefixes.
+- Fixed availability diagnostics to query the account primary even for
+  destination-only accounts. Documented primary and secondary availability
+  checks, invitation replacement and optional mirrored-title prefixes.
 
 ## [0.2.0] - 2026-10-13
 
@@ -179,12 +183,10 @@
 - Added build and install checks on main without publishing; a tag releases
   assets for macOS Apple Silicon, Intel, and Linux x86_64.
 
-- Narrowed the current scope to source_a & source_b → destination. Added explicit
-  [[routes]] in TOML and a template with two sources and one destination; doctor and sync
+- Added explicit [[routes]] in TOML and a template for directed sync. Doctor and sync
   use only the roles of the selected routes. Old configs without routes
-  keep the previous behavior. Each route supports masked with a
-  configured title and original with the source title; changing the mode updates copies.
-  Real access is not configured yet.
+  keep the previous behavior. Each route supports masked with a configured
+  title and original with the source title. Changing the mode updates copies.
 
 - Added a local build via `make build-local` into `./calendar-slot-sync` and a step-by-step
   guide for connecting Google Cloud and two personal Google Calendar accounts.

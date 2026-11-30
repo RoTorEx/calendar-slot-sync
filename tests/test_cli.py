@@ -12,7 +12,7 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import urlopen
-from slot_sync.cli import parser
+from slot_sync.cli import _dispatch, parser
 from slot_sync.config import SyncError
 from slot_sync import oauth
 import test_sync
@@ -38,6 +38,48 @@ class CliTests(unittest.TestCase):
             self.assertFalse(second['created'])
             self.assertEqual(path.read_bytes(), original)
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+
+    def test_setup_rejects_directory_config_path(self):
+        with tempfile.TemporaryDirectory() as d:
+            args = parser().parse_args(['setup', '--no-edit', '--config', d, '--state', 'state.sqlite3'])
+            with self.assertRaisesRegex(SyncError, 'Config path does not name a regular file'):
+                _dispatch(args)
+
+    def test_setup_write_failure_does_not_publish_a_config(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'config.toml'
+            args = parser().parse_args(['setup', '--no-edit', '--config', str(path), '--state', 'state.sqlite3'])
+            with patch('slot_sync.cli.os.fsync', side_effect=OSError('simulated write failure')):
+                with self.assertRaises(OSError):
+                    _dispatch(args)
+            self.assertEqual(list(Path(d).iterdir()), [])
+            self.assertTrue(_dispatch(args)['created'])
+
+    def test_checkout_config_is_relative_to_source_root(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as d:
+            env = dict(os.environ, PYTHONPATH=str(root / 'src'), SLOT_SYNC_LOGS=d)
+            for variable in ('SLOT_SYNC_HOME', 'SLOT_SYNC_CONFIG', 'CALENDAR_SLOT_SYNC_CONFIG'):
+                env.pop(variable, None)
+            command = [sys.executable, '-m', 'slot_sync', 'config', '--json']
+            default = json.loads(subprocess.check_output(command, cwd=d, env=env, text=True))
+            self.assertEqual(default['config'], str(root / 'config.toml'))
+            env['SLOT_SYNC_CONFIG'] = str(Path(d) / 'custom.toml')
+            explicit = json.loads(subprocess.check_output(command, cwd=d, env=env, text=True))
+            self.assertEqual(explicit['config'], env['SLOT_SYNC_CONFIG'])
+
+    def test_status_uses_configured_time_zone_and_keeps_stored_timestamp(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            path = root / 'config.toml'
+            path.write_text('time_zone = "Asia/Tokyo"\n')
+            health = {'last_success_at': '2026-01-01T00:00:00+00:00'}
+            (root / 'health.json').write_text(json.dumps(health))
+            args = parser().parse_args(['status', '--config', str(path), '--state', str(root / 'state.sqlite3')])
+            with patch.dict(os.environ, SLOT_SYNC_HOME=d, SLOT_SYNC_HEALTH_DIR=d):
+                result = _dispatch(args)
+            self.assertEqual(result['health'], health)
+            self.assertEqual(result['last_success_local'], '2026-01-01 09:00:00 JST (UTC+0900)')
 
 
 class LoginTests(unittest.TestCase):
