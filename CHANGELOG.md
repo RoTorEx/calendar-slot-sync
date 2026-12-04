@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
 - Use Calendar Slot Sync names for the package, CLI, services and managed-copy
   metadata. Preserve copy identity through a verified `namespace_id` on rename.
 - Read Desktop OAuth client JSON from stdin for local `auth login` and
