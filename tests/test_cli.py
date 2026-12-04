@@ -156,8 +156,10 @@ class LoginTests(unittest.TestCase):
                 self.assertEqual(base64.urlsafe_b64encode(hashlib.sha256(form['code_verifier'].encode()).digest()).decode().rstrip('='), result['challenge'])
                 return 200, {'access_token': 'access', 'refresh_token': 'new-offline', 'scope': ' '.join(oauth.scopes(self.cfg, self.a))}
             return 200, {'email': self.a['owner_email'], 'email_verified': True}
-        with patch('slot_sync.oauth.open_browser', side_effect=visit), redirect_stdout(StringIO()):
+        output = StringIO()
+        with patch('slot_sync.oauth.open_browser', side_effect=visit), redirect_stdout(output):
             oauth.login(self.cfg, self.a, transport)
+        self.assertIn(f'\nGoogle account · {self.a["name"].upper()}\n', output.getvalue())
         for t in threads:
             t.join(5)
             self.assertFalse(t.is_alive())

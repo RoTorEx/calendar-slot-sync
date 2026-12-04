@@ -4,6 +4,7 @@
 
 - Read Desktop OAuth client JSON from stdin for local `auth login` and
   `auth status`, allowing a credential manager to supply it directly.
+- Display the account name in uppercase above the OAuth authorization URL.
 
 - Accept both CLI version flags and publish only the reviewed Python release tag.
 

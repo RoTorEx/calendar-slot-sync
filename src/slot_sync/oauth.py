@@ -152,7 +152,8 @@ def login(cfg, a, http, no_browser=False, *, client_override=None):
                 'client_id': c['client_id'], 'redirect_uri': redirect, 'response_type': 'code',
                 'scope': ' '.join(required), 'access_type': 'offline', 'prompt': 'consent select_account',
                 'login_hint': a['owner_email'], 'state': state, 'code_challenge': challenge, 'code_challenge_method': 'S256'})
-            print('Open this URL on this computer to authorize account ' + a['name'] + ':\n' + url, flush=True)
+            print(f'\nGoogle account · {a["name"].upper()}\n'
+                  f'Open this URL on this computer.\n{url}', flush=True)
             deadline = time.monotonic() + 180
             if not no_browser:
                 open_browser(url)
