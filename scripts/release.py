@@ -19,9 +19,13 @@ if git('branch', '--show-current') != 'main' or git('status', '--porcelain'):
     raise SystemExit('Release requires a clean main branch')
 current = tomllib.loads(Path('pyproject.toml').read_text())['project']['version']
 if sys.argv[1:] == ['--push']:
-    if git('rev-parse', 'v' + current + '^{}') != git('rev-parse', 'HEAD'):
+    tag = 'refs/tags/v' + current
+    if git('cat-file', '-t', tag) != 'tag':
+        raise SystemExit('Release requires an annotated tag')
+    if git('rev-parse', tag + '^{commit}') != git('rev-parse', 'HEAD'):
         raise SystemExit('Release tag must point to HEAD')
-    run('git', 'push', 'origin', 'main', 'refs/tags/v' + current)
+    run('git', 'push', '--atomic', '--no-follow-tags', 'origin',
+        'refs/heads/main:refs/heads/main', f'{tag}:{tag}')
 elif sys.argv[1:]:
     raise SystemExit('Use make release or make release-push')
 else:

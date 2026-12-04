@@ -71,7 +71,7 @@ def parser():
     shared.add_argument('--state', default=argparse.SUPPRESS)
     shared.add_argument('--json', action='store_true', default=argparse.SUPPRESS)
     p = argparse.ArgumentParser(prog='slot-sync', parents=[shared], description='Synchronize busy-time copies; sources stay read-only')
-    p.add_argument('--version', action='version', version='SlotSync ' + __version__)
+    p.add_argument('-V', '--version', action='version', version='SlotSync ' + __version__)
     sub = p.add_subparsers(dest='command')
     for name in ('home', 'version', 'status', 'doctor', 'demo'):
         sub.add_parser(name, parents=[shared])

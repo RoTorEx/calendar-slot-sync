@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Accept both CLI version flags and publish only the reviewed Python release tag.
+
 ## [0.2.15] - 2026-11-30
 
 - Use a private root `config.toml` in source checkouts and ship the same neutral
