@@ -13,7 +13,7 @@ from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import urlopen
 from slot_sync.cli import _dispatch, parser
-from slot_sync.config import SyncError
+from slot_sync.config import Config, SyncError
 from slot_sync import oauth
 import test_sync
 
@@ -26,6 +26,49 @@ class CliTests(unittest.TestCase):
             self.assertEqual(a.config, '/tmp/a')
             self.assertTrue(a.json)
             self.assertFalse(a.apply)
+
+    def test_auth_status_checks_piped_client_and_keeps_it_off_disk(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            path = root / 'config.toml'
+            path.write_text('''
+auth = "oauth"
+[oauth]
+client = "absent-client.json"
+tokens_dir = "tokens"
+[[accounts]]
+name = "source"
+owner_email = "source@example.invalid"
+[[accounts]]
+name = "destination"
+owner_email = "destination@example.invalid"
+auth = "service_account"
+[[routes]]
+from = "source"
+to = "destination"
+''')
+            cfg = Config.load(path, validate=False)
+            account = cfg.account('source')
+            token = oauth.token_path(cfg, account)
+            token.parent.mkdir()
+            client_id = 'synthetic.apps.googleusercontent.com'
+            token.write_text(json.dumps({'client_id': client_id, 'email': account['owner_email'],
+                                         'refresh_token': 'fixture-refresh', 'scopes': oauth.scopes(cfg, account)}))
+            payload = json.dumps({'installed': {'client_id': client_id, 'client_secret': 'fixture-client-secret'}})
+            command = [sys.executable, '-m', 'slot_sync', 'auth', 'status', '--client-stdin', '--json', '--config', str(path)]
+            env = dict(os.environ, SLOT_SYNC_HOME=d, SLOT_SYNC_LOGS=str(root / 'logs'))
+            result = subprocess.run(command, input=payload, text=True, capture_output=True, env=env, check=True)
+            status = json.loads(result.stdout)
+            self.assertEqual(status['oauth_client_source'], 'stdin')
+            self.assertTrue(status['accounts'][0]['credentials_present'])
+            self.assertFalse(status['accounts'][0]['remote_validity_checked'])
+            self.assertNotIn('fixture-client-secret', result.stdout + result.stderr)
+            self.assertFalse((root / 'absent-client.json').exists())
+            invalid = subprocess.run(command, input='{"web":"fixture-client-secret"}', text=True,
+                                     capture_output=True, env=env)
+            self.assertNotEqual(invalid.returncode, 0)
+            self.assertIn('Invalid or missing Desktop OAuth client JSON', invalid.stderr)
+            self.assertNotIn('fixture-client-secret', invalid.stdout + invalid.stderr)
 
     def test_installed_style_setup_preserves_configuration(self):
         with tempfile.TemporaryDirectory() as d:

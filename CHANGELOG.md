@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Read Desktop OAuth client JSON from stdin for local `auth login` and
+  `auth status`, allowing a credential manager to supply it directly.
+
 - Accept both CLI version flags and publish only the reviewed Python release tag.
 
 ## [0.2.15] - 2026-11-30

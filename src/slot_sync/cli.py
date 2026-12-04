@@ -19,6 +19,9 @@ from .model import digest, instant
 from .runner import sync
 
 
+OAUTH_CLIENT_INPUT_LIMIT = 64 * 1024
+
+
 def checkout_root():
     source = Path(__file__).resolve().parents[1]
     root = source.parent
@@ -87,8 +90,11 @@ def parser():
         s.add_argument('--details', action='store_true')
         s.add_argument('--scheduled', action='store_true', help='Publish applied pass health for the system scheduler')
     auth = sub.add_parser('auth', parents=[shared]).add_subparsers(dest='action', required=True)
-    auth.add_parser('status', parents=[shared])
+    auth_status = auth.add_parser('status', parents=[shared])
     login = auth.add_parser('login', parents=[shared])
+    for action in (auth_status, login):
+        action.add_argument('--client-stdin', action='store_true',
+                            help='Read the Desktop OAuth client JSON from a private stdin pipe')
     login.add_argument('--account', required=True)
     login.add_argument('--no-browser', action='store_true')
     cal = sub.add_parser('calendar', parents=[shared]).add_subparsers(dest='action', required=True).add_parser('ensure', parents=[shared])
@@ -202,9 +208,19 @@ def _dispatch(args):
         return {'stopped': True}
     cfg = Config.load(path, validate=not (command == 'auth'))
     if command == 'auth':
+        client_override = None
+        if args.client_stdin:
+            require(not sys.stdin.isatty(), 'Supply the OAuth client over a private pipe')
+            data = sys.stdin.buffer.read(OAUTH_CLIENT_INPUT_LIMIT + 1)
+            require(len(data) <= OAUTH_CLIENT_INPUT_LIMIT, 'OAuth client JSON is too large')
+            client_override = oauth.client(cfg, data)
         if args.action == 'status':
-            return oauth.status(cfg)
-        return oauth.login(cfg, cfg.account(args.account), http, args.no_browser)
+            result = oauth.status(cfg, client_override=client_override)
+            if client_override is not None:
+                result['oauth_client_source'] = 'stdin'
+            return result
+        return oauth.login(cfg, cfg.account(args.account), http, args.no_browser,
+                           client_override=client_override)
     if command == 'calendar':
         require(cfg.mirror_name, 'Set mirror_calendar_name first')
         a = cfg.account(args.account)

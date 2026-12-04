@@ -76,6 +76,13 @@ different health states. Sign in locally, then transfer only the intended token
 over SSH while the server writer is stopped. Never revoke a token merely to
 remove its local copy: the server may use the same refresh grant.
 
+For local `auth login` and `auth status`, `--client-stdin` accepts a complete
+Desktop OAuth client JSON from a private pipe, up to 64 KiB. It uses the
+configured `tokens_dir` and keeps the supplied client in memory for the command.
+
+`auth status` validates local token metadata. Scheduled synchronization uses
+the OAuth client path in its TOML configuration.
+
 ## Scheduling and persistence
 
 On Linux, systemd runs `slot-sync sync --apply --scheduled --json`.

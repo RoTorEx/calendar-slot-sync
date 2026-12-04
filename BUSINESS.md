@@ -64,6 +64,8 @@ Only one host may write a namespace. Local config and state locks prevent
 overlapping cooperating processes on that host, including the old Rust config
 lock during migration. Random schedule offsets do not establish mutual exclusion
 across machines. Google credentials and exported health are separate.
+Local authorization and status can receive the Desktop OAuth client over
+stdin. The OAuth loader checks the complete JSON and holds it for that command.
 
 The private config sets a horizon of one to thirty days and a positive polling
 interval in seconds. When systemd schedules passes, keep its timer aligned with

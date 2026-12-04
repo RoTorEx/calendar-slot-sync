@@ -44,11 +44,12 @@ def scopes_present(granted, required):
     return set(required) <= available
 
 
-def client(cfg):
+def client(cfg, data=None):
     require(cfg.oauth is not None, 'Configure [oauth] client and tokens_dir')
     try:
-        c = json.loads(cfg.oauth['client'].read_text())['installed']
-        require(c['client_id'].endswith('.apps.googleusercontent.com') and c['client_secret'], 'Invalid Desktop OAuth client')
+        c = json.loads(cfg.oauth['client'].read_bytes() if data is None else data)['installed']
+        require(isinstance(c['client_id'], str) and c['client_id'].endswith('.apps.googleusercontent.com')
+                and isinstance(c['client_secret'], str) and c['client_secret'], 'Invalid Desktop OAuth client')
         return c
     except (OSError, ValueError, KeyError, TypeError):
         raise SyncError('Invalid or missing Desktop OAuth client JSON (contents omitted)') from None
@@ -108,14 +109,14 @@ def open_browser(url):
         print('Browser unavailable; open the printed URL manually.', file=sys.stderr)
 
 
-def login(cfg, a, http, no_browser=False):
+def login(cfg, a, http, no_browser=False, *, client_override=None):
     require(cfg.auth_mode(a) == 'oauth', 'Select OAuth authentication first')
     require('@' in a['owner_email'] and 'REPLACE' not in a['owner_email'], 'Set the real account owner before login')
     path = token_path(cfg, a)
     path.parent.mkdir(parents=True, exist_ok=True)
     os.chmod(path.parent, 0o700)
     with lock(path.with_suffix('.lock')):
-        c = client(cfg)
+        c = client(cfg) if client_override is None else client_override
         state, verifier = secrets.token_urlsafe(32), secrets.token_urlsafe(48)
         challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip('=')
         outcome = {}
@@ -169,14 +170,16 @@ def login(cfg, a, http, no_browser=False):
         return {'account': a['name'], 'authorized': True}
 
 
-def status(cfg):
+def status(cfg, *, client_override=None):
     result = []
     for a in cfg.accounts:
         if cfg.auth_mode(a) != 'oauth':
             result.append({'account': a['name'], 'auth': 'service_account'})
             continue
         try:
-            check_saved(json.loads(token_path(cfg, a).read_text()), client(cfg), a, scopes(cfg, a))
+            saved = json.loads(token_path(cfg, a).read_text())
+            c = client(cfg) if client_override is None else client_override
+            check_saved(saved, c, a, scopes(cfg, a))
             valid = True
         except (OSError, ValueError, KeyError, TypeError, SyncError):
             valid = False
