@@ -45,7 +45,7 @@
 
 ## [0.2.10] - 2026-10-23
 
-- Use the single /opt/calendar-slot-sync/venv installation instead of versioned virtual environments and an active-version link.
+- Consolidate the system installation into a single virtual environment.
 
 ## [0.2.9] - 2026-10-21
 
@@ -54,8 +54,8 @@
 
 ## [0.2.8] - 2026-10-20
 
-- Adopt Calendar Slot Sync as the product name, calendar-slot-sync as the repository/command, and
-  calendar_slot_sync as the Python package; preserve legacy calendar ownership identities.
+- Rename the product, repository, CLI and Python package while preserving
+  existing calendar ownership identities.
 
 - Select Python 3.13 explicitly in the GitHub publisher so TOML version checks
   also run on runners whose system Python predates tomllib.
