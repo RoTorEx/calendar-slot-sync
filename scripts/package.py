@@ -10,16 +10,16 @@ match = re.search(r'^version = "(\d+\.\d+\.\d+)"$', metadata, re.MULTILINE)
 if not match:
     raise ValueError("Missing native project version")
 version = match.group(1)
-if not any(p.name.startswith("slot_sync-" + version + "-") or p.name == "slot_sync-" + version + ".tar.gz" for p in root.iterdir()):
+if not any(p.name.startswith("calendar_slot_sync-" + version + "-") or p.name == "calendar_slot_sync-" + version + ".tar.gz" for p in root.iterdir()):
     raise ValueError("Build the current package before pruning old build artifacts")
 for previous in list(root.iterdir()):
-    match = re.match(r"slot[-_]sync-(\d+\.\d+\.\d+)(?:-|\.)", previous.name)
+    match = re.match(r"calendar[-_]slot[-_]sync-(\d+\.\d+\.\d+)(?:-|\.)", previous.name)
     if (match and match.group(1) != version and previous.is_file() and not previous.is_symlink()
             and any(previous.name.endswith(suffix) for suffix in (
                 ".whl", ".tar.gz", ".whl.sha256", ".tar.gz.sha256",
                 "-requirements.txt", "-requirements.txt.sha256"))):
         previous.unlink()
-requirements = root / f'slot_sync-{version}-requirements.txt'
+requirements = root / f'calendar_slot_sync-{version}-requirements.txt'
 subprocess.run([
     'uv', 'export', '--frozen', '--no-dev', '--no-emit-project',
     '--format', 'requirements-txt', '--output-file', str(requirements),

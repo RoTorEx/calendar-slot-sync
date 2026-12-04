@@ -91,12 +91,12 @@ def event(directory, action, result, fields=None, operation_id=None, duration_ms
             (isinstance(value, (int, float, bool)) or
              (isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9_.-]{1,64}', value)))}
     record = dict(schema_version=1, timestamp=datetime.now(timezone.utc).isoformat(),
-                  epoch_seconds=int(time.time()), app='slot-sync', app_version=__version__,
+                  epoch_seconds=int(time.time()), app='calendar-slot-sync', app_version=__version__,
                   run_id=RUN_ID, operation_id=operation_id, action=action, result=result,
                   duration_ms=duration_ms, fields=safe)
     try:
         append(directory, 'events.jsonl', record)
     except (OSError, ValueError):
         if not _warned:
-            print('slot-sync: usage logging unavailable; mandatory audit remains required', file=sys.stderr)
+            print('calendar-slot-sync: usage logging unavailable; mandatory audit remains required', file=sys.stderr)
             _warned = True

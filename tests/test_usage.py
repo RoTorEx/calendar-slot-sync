@@ -4,7 +4,7 @@ import time
 import unittest
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-from slot_sync import usage
+from calendar_slot_sync import usage
 
 
 def write_record(args):

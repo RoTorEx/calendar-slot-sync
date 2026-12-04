@@ -3,7 +3,7 @@
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 test "$(id -u)" -eq 0 || { echo 'Run as root' >&2; exit 1; }
-for unit in slot-sync.service slot-sync.timer; do
+for unit in calendar-slot-sync.service calendar-slot-sync.timer; do
   destination="/etc/systemd/system/$unit"
   if [ -e "$destination" ] || [ -L "$destination" ]; then
     printf 'Preserved existing unit %s\n' "$destination"

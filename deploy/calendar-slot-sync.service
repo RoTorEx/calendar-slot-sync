@@ -1,20 +1,19 @@
 [Unit]
-Description=SlotSync single synchronization pass
+Description=Calendar Slot Sync single synchronization pass
 Wants=network-online.target
 After=network-online.target
-Conflicts=calendar-slot-sync.service
 
 [Service]
 Type=oneshot
-User=slot-sync
-Group=slot-sync
-StateDirectory=slot-sync
+User=calendar-slot-sync
+Group=calendar-slot-sync
+StateDirectory=calendar-slot-sync
 StateDirectoryMode=0700
-Environment=SLOT_SYNC_HOME=%S/slot-sync
-Environment=SLOT_SYNC_HEALTH_DIR=%S/slot-sync/health
+Environment=CALENDAR_SLOT_SYNC_HOME=%S/calendar-slot-sync
+Environment=CALENDAR_SLOT_SYNC_HEALTH_DIR=%S/calendar-slot-sync/health
 Environment=PYTHONDONTWRITEBYTECODE=1
-WorkingDirectory=%S/slot-sync
-ExecStart=/opt/slot-sync/venv/bin/slot-sync sync --apply --scheduled --json
+WorkingDirectory=%S/calendar-slot-sync
+ExecStart=/opt/calendar-slot-sync/venv/bin/calendar-slot-sync sync --apply --scheduled --json
 TimeoutStartSec=10min
 TimeoutStopSec=120
 UMask=0077

@@ -1,4 +1,4 @@
-# SlotSync product rules
+# Calendar Slot Sync product rules
 
 ## Purpose and scope
 
@@ -7,9 +7,8 @@ destination calendars. A destination's primary calendar can block time for its
 account in booking tools. A secondary mirror displays copies independently.
 Check availability from the booking tool when account-wide blocking is required.
 
-The Python migration imports the existing Calendar Slot Sync configuration without changing
-routes, prefixes, visibility, guest rules, all-day behavior, namespace or managed
-copy identities. Account login and publication setup do not authorize adding a
+Deployment changes preserve routes, prefixes, visibility, guest rules, all-day
+behavior and managed copy identities. Account login and publication setup do not authorize adding a
 calendar route, deleting existing copies or starting synchronization. Personal
 account authentication does not make that calendar a synchronization source.
 
@@ -47,7 +46,8 @@ reflection, not bidirectional editing of shared meeting entities.
 - Every source, target and retired target is read fully before a plan is applied.
   Incomplete pages, read failures or insufficient roles produce no writes.
   Retired targets allow only owned-copy cleanup after active targets are filled.
-- Ownership requires the unchanged legacy calendar-slot-sync=v1 marker and hashed namespace.
+- Ownership requires the `calendarSlotSync=v1` marker and the namespace ID.
+  An explicit `namespace_id` preserves ownership and SQLite keys during a rename.
   Logical keys use the original length-prefixed UTF-8 SHA-256 format. Foreign
   events and past managed copies are preserved. Future duplicate managed keys,
   orphaned copies and future copies outside the horizon are reconciled.

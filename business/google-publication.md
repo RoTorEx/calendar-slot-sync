@@ -50,7 +50,7 @@ Do not mark the application verified before Google approves.
 
 ## Login-only boundary
 
-Account login does not authorize synchronization. Inherit Calendar Slot Sync's route and
+Account login does not authorize synchronization. Preserve the existing route and
 privacy settings unchanged. Do not add personal-calendar routes or reconcile
 existing copies while preparing identity grants. Never switch from existing OAuth
 to a service-account key merely because a new service identity was created.

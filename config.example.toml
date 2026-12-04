@@ -1,4 +1,4 @@
-# Run `slot-sync setup` to create a private config.toml from this example.
+# Run `calendar-slot-sync setup` to create a private config.toml from this example.
 # Replace placeholders and select the settings for your calendars before syncing.
 auth = "oauth"
 # For service-account access, set auth = "service_account" and set the key path.
@@ -6,11 +6,13 @@ auth = "oauth"
 
 # Keep the namespace stable after the first synchronization.
 namespace = "REPLACE-WITH-STABLE-NAMESPACE"
+# An existing deployment can retain its verified namespace digest when renaming.
+# namespace_id = "REPLACE-WITH-EXISTING-SHA256-DIGEST"
 horizon_days = 7
 poll_seconds = 900
 # "out_of_office_only" excludes other all-day events.
 all_day_policy = "busy"
-# IANA time zone for CLI status and any named secondary calendar created by SlotSync.
+# IANA time zone for CLI status and any named secondary calendar created by Calendar Slot Sync.
 time_zone = "UTC"
 # A named secondary calendar requires OAuth for the destination.
 # mirror_calendar_name = "Busy copies"

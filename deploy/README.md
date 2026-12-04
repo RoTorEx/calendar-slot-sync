@@ -1,4 +1,4 @@
-# Run SlotSync with systemd
+# Run Calendar Slot Sync with systemd
 
 The example units run one synchronization pass per timer activation. The
 example cadence is 15 minutes, matching `poll_seconds = 900` in the root
@@ -7,10 +7,10 @@ for each namespace.
 
 ## New installation
 
-1. Create a dedicated `slot-sync` system user and group. Install the verified
+1. Create a dedicated `calendar-slot-sync` system user and group. Install the verified
    wheel in an isolated environment. The example unit expects its executable
-   at `/opt/slot-sync/venv/bin/slot-sync`.
-2. Create the private state directory, `/var/lib/slot-sync` on a standard
+   at `/opt/calendar-slot-sync/venv/bin/calendar-slot-sync`.
+2. Create the private state directory, `/var/lib/calendar-slot-sync` on a standard
    system installation, with mode 0700 and ownership for the service user.
    Set up `config.toml` there as that user and enter the actual account and
    route settings. Store OAuth files or service keys in its protected
@@ -32,7 +32,7 @@ bytes. Keep installer tooling outside the service environment.
 ## Existing installation
 
 The installer preserves existing units in `/etc/systemd/system` and their
-settings. Keep the current service identity, explicit `SLOT_SYNC_CONFIG`,
+settings. Keep the current service identity, explicit `CALENDAR_SLOT_SYNC_CONFIG`,
 credentials, state, and health paths when replacing the wheel. Keep any
 site-specific units and drop-ins outside the repository. For a unit change,
 review the installed unit and drop-ins before staging it.

@@ -402,7 +402,7 @@ wheels = [
 ]
 
 [[package]]
-name = "slot-sync"
+name = "calendar-slot-sync"
 version = "0.2.15"
 source = { editable = "." }
 dependencies = [

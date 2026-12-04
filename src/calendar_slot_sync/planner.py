@@ -2,7 +2,7 @@
 from copy import deepcopy
 from dataclasses import dataclass, field
 from .config import require
-from .model import KEY, digest, instant, owned, private, source_busy
+from .model import KEY, instant, namespace_digest, owned, private, source_busy
 
 
 @dataclass
@@ -31,7 +31,7 @@ def past(event, start):
 
 
 def plan(api, cfg, window):
-    result = Plan(digest(cfg.namespace))
+    result = Plan(namespace_digest(cfg))
     sources, targets, retired = {}, {}, {}
     for a in cfg.sources():
         snapshot = api.source(a['source'], window)

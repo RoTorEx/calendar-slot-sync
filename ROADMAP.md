@@ -1,7 +1,6 @@
 # Development direction
 
-Current scope is the Python replacement of Calendar Slot Sync's directed busy-copy
-synchronization on one VPS. See BUSINESS.md for existing behavior and TASK.md
+Current scope is directed busy-copy synchronization on one VPS. See BUSINESS.md for existing behavior and TASK.md
 for accepted executable work.
 
 Possible later work requires separate agreement: bidirectional editing with

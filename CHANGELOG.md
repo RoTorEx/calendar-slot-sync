@@ -1,7 +1,9 @@
-# SlotSync changelog
+# Calendar Slot Sync changelog
 
 ## [Unreleased]
 
+- Use Calendar Slot Sync names for the package, CLI, services and managed-copy
+  metadata. Preserve copy identity through a verified `namespace_id` on rename.
 - Read Desktop OAuth client JSON from stdin for local `auth login` and
   `auth status`, allowing a credential manager to supply it directly.
 - Display the account name in uppercase above the OAuth authorization URL.
@@ -41,7 +43,7 @@
 
 ## [0.2.10] - 2026-10-23
 
-- Use the single /opt/slot-sync/venv installation instead of versioned virtual environments and an active-version link.
+- Use the single /opt/calendar-slot-sync/venv installation instead of versioned virtual environments and an active-version link.
 
 ## [0.2.9] - 2026-10-21
 
@@ -50,8 +52,8 @@
 
 ## [0.2.8] - 2026-10-20
 
-- Adopt SlotSync as the product name, slot-sync as the repository/command, and
-  slot_sync as the Python package; preserve legacy calendar ownership identities.
+- Adopt Calendar Slot Sync as the product name, calendar-slot-sync as the repository/command, and
+  calendar_slot_sync as the Python package; preserve legacy calendar ownership identities.
 
 - Select Python 3.13 explicitly in the GitHub publisher so TOML version checks
   also run on runners whose system Python predates tomllib.
@@ -64,7 +66,7 @@
 - Persist creation IDs in SQLite to reconcile uncertain insert outcomes without
   choosing a new ID on each retry; retain local single-writer locking.
 - Publish portable Python wheel/source artifacts with checksums and retain the
-  original Calendar Slot Sync deployment for rollback.
+  original deployment for rollback.
 
 
 ## [0.2.6] - 2026-10-20
@@ -94,7 +96,7 @@
 
 ## [0.2.4] - 2026-10-13
 
-- Add `calendar-slot-sync status` with a readable local overview, actual running daemon
+- Add a `status` command with a readable local overview, actual running daemon
   version, latest synchronization result and Warsaw timestamps; support `--json`.
 
 ## [0.2.3] - 2026-10-13
@@ -130,7 +132,7 @@
 
 ## [0.2.0] - 2026-10-13
 
-- Simplified launch to `calendar-slot-sync run` with writes enabled by default; `--dry-run`
+- Simplified launch with `run` and writes enabled by default; `--dry-run`
   previews and one-shot `sync` still needs `--apply`. Removed availability acknowledgement
   and live-trial flags without changing destination-only write protection.
 - Added private daily JSONL logs in CLI home with command/pass identities, full action
@@ -184,8 +186,8 @@
 
 ## [0.1.0] - 2026-10-13
 
-- Configured the public repository RoTorEx/calendar-slot-sync; update and the installer use
-  it by default. Added a daily background update check when working commands
+- Configured the update command and installer to use the project's release
+  repository. Added a daily background update check when working commands
   start (auto_update in TOML), an error log, a lock against parallel
   updates, and a ban on downgrades. Config and keys are preserved.
 - Added build and install checks on main without publishing; a tag releases
@@ -196,7 +198,7 @@
   keep the previous behavior. Each route supports masked with a configured
   title and original with the source title. Changing the mode updates copies.
 
-- Added a local build via `make build-local` into `./calendar-slot-sync` and a step-by-step
+- Added a local build via `make build-local` and a step-by-step
   guide for connecting Google Cloud and two personal Google Calendar accounts.
 
 - Added a working Rust CLI: setup/config/home/version/update, demo, doctor,

@@ -1,11 +1,11 @@
 [Unit]
-Description=Run scheduled SlotSync passes
+Description=Run scheduled Calendar Slot Sync passes
 
 [Timer]
 OnCalendar=*-*-* *:00/15:00
 Persistent=true
 AccuracySec=1s
-Unit=slot-sync.service
+Unit=calendar-slot-sync.service
 
 [Install]
 WantedBy=timers.target

@@ -1,4 +1,4 @@
-"""Strict, backward-compatible Calendar Slot Sync TOML configuration."""
+"""Calendar Slot Sync TOML configuration."""
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -25,8 +25,12 @@ class Config:
     def __init__(self, data, path):
         self.data = deepcopy(data)
         self.path = Path(path).resolve()
-        known_keys(data, 'service_account_key auth oauth namespace mirror_calendar_name horizon_days poll_seconds all_day_policy accounts routes auto_update time_zone')
+        known_keys(data, 'service_account_key auth oauth namespace namespace_id mirror_calendar_name horizon_days poll_seconds all_day_policy accounts routes auto_update time_zone')
         self.namespace = data.get('namespace', '')
+        self.namespace_id = data.get('namespace_id')
+        if self.namespace_id is not None:
+            require(isinstance(self.namespace_id, str) and re.fullmatch(r'[0-9a-f]{64}', self.namespace_id),
+                    'namespace_id must be a lowercase SHA-256 digest')
         self.horizon_days = data.get('horizon_days', 0)
         self.poll_seconds = data.get('poll_seconds', 0)
         self.policy = data.get('all_day_policy')

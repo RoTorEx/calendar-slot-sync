@@ -12,9 +12,9 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import urlopen
-from slot_sync.cli import _dispatch, parser
-from slot_sync.config import Config, SyncError
-from slot_sync import oauth
+from calendar_slot_sync.cli import _dispatch, parser
+from calendar_slot_sync.config import Config, SyncError
+from calendar_slot_sync import oauth
 import test_sync
 
 
@@ -55,8 +55,8 @@ to = "destination"
             token.write_text(json.dumps({'client_id': client_id, 'email': account['owner_email'],
                                          'refresh_token': 'fixture-refresh', 'scopes': oauth.scopes(cfg, account)}))
             payload = json.dumps({'installed': {'client_id': client_id, 'client_secret': 'fixture-client-secret'}})
-            command = [sys.executable, '-m', 'slot_sync', 'auth', 'status', '--client-stdin', '--json', '--config', str(path)]
-            env = dict(os.environ, SLOT_SYNC_HOME=d, SLOT_SYNC_LOGS=str(root / 'logs'))
+            command = [sys.executable, '-m', 'calendar_slot_sync', 'auth', 'status', '--client-stdin', '--json', '--config', str(path)]
+            env = dict(os.environ, CALENDAR_SLOT_SYNC_HOME=d, CALENDAR_SLOT_SYNC_LOGS=str(root / 'logs'))
             result = subprocess.run(command, input=payload, text=True, capture_output=True, env=env, check=True)
             status = json.loads(result.stdout)
             self.assertEqual(status['oauth_client_source'], 'stdin')
@@ -72,8 +72,8 @@ to = "destination"
 
     def test_installed_style_setup_preserves_configuration(self):
         with tempfile.TemporaryDirectory() as d:
-            env = dict(os.environ, SLOT_SYNC_HOME=d)
-            command = [sys.executable, '-m', 'slot_sync', 'setup', '--no-edit', '--json']
+            env = dict(os.environ, CALENDAR_SLOT_SYNC_HOME=d)
+            command = [sys.executable, '-m', 'calendar_slot_sync', 'setup', '--no-edit', '--json']
             first = json.loads(subprocess.check_output(command, env=env, text=True))
             path = Path(first['config'])
             original = path.read_bytes()
@@ -92,7 +92,7 @@ to = "destination"
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / 'config.toml'
             args = parser().parse_args(['setup', '--no-edit', '--config', str(path), '--state', 'state.sqlite3'])
-            with patch('slot_sync.cli.os.fsync', side_effect=OSError('simulated write failure')):
+            with patch('calendar_slot_sync.cli.os.fsync', side_effect=OSError('simulated write failure')):
                 with self.assertRaises(OSError):
                     _dispatch(args)
             self.assertEqual(list(Path(d).iterdir()), [])
@@ -101,15 +101,15 @@ to = "destination"
     def test_checkout_config_is_relative_to_source_root(self):
         root = Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as d:
-            env = dict(os.environ, PYTHONPATH=str(root / 'src'), SLOT_SYNC_LOGS=d)
-            for variable in ('SLOT_SYNC_HOME', 'SLOT_SYNC_CONFIG', 'CALENDAR_SLOT_SYNC_CONFIG'):
+            env = dict(os.environ, PYTHONPATH=str(root / 'src'), CALENDAR_SLOT_SYNC_LOGS=d)
+            for variable in ('CALENDAR_SLOT_SYNC_HOME', 'CALENDAR_SLOT_SYNC_CONFIG'):
                 env.pop(variable, None)
-            command = [sys.executable, '-m', 'slot_sync', 'config', '--json']
+            command = [sys.executable, '-m', 'calendar_slot_sync', 'config', '--json']
             default = json.loads(subprocess.check_output(command, cwd=d, env=env, text=True))
             self.assertEqual(default['config'], str(root / 'config.toml'))
-            env['SLOT_SYNC_CONFIG'] = str(Path(d) / 'custom.toml')
+            env['CALENDAR_SLOT_SYNC_CONFIG'] = str(Path(d) / 'custom.toml')
             explicit = json.loads(subprocess.check_output(command, cwd=d, env=env, text=True))
-            self.assertEqual(explicit['config'], env['SLOT_SYNC_CONFIG'])
+            self.assertEqual(explicit['config'], env['CALENDAR_SLOT_SYNC_CONFIG'])
 
     def test_status_uses_configured_time_zone_and_keeps_stored_timestamp(self):
         with tempfile.TemporaryDirectory() as d:
@@ -119,7 +119,7 @@ to = "destination"
             health = {'last_success_at': '2026-01-01T00:00:00+00:00'}
             (root / 'health.json').write_text(json.dumps(health))
             args = parser().parse_args(['status', '--config', str(path), '--state', str(root / 'state.sqlite3')])
-            with patch.dict(os.environ, SLOT_SYNC_HOME=d, SLOT_SYNC_HEALTH_DIR=d):
+            with patch.dict(os.environ, CALENDAR_SLOT_SYNC_HOME=d, CALENDAR_SLOT_SYNC_HEALTH_DIR=d):
                 result = _dispatch(args)
             self.assertEqual(result['health'], health)
             self.assertEqual(result['last_success_local'], '2026-01-01 09:00:00 JST (UTC+0900)')
@@ -157,7 +157,7 @@ class LoginTests(unittest.TestCase):
                 return 200, {'access_token': 'access', 'refresh_token': 'new-offline', 'scope': ' '.join(oauth.scopes(self.cfg, self.a))}
             return 200, {'email': self.a['owner_email'], 'email_verified': True}
         output = StringIO()
-        with patch('slot_sync.oauth.open_browser', side_effect=visit), redirect_stdout(output):
+        with patch('calendar_slot_sync.oauth.open_browser', side_effect=visit), redirect_stdout(output):
             oauth.login(self.cfg, self.a, transport)
         self.assertIn(f'\nGoogle account · {self.a["name"].upper()}\n', output.getvalue())
         for t in threads:

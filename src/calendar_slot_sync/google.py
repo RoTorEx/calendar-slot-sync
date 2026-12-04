@@ -4,7 +4,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from .config import SyncError, require
-from .model import KEY, owned, private
+from .model import KEY, NAMESPACE, owned, private
 from . import oauth
 
 BASE = 'https://www.googleapis.com/calendar/v3/'
@@ -99,7 +99,7 @@ class Google:
         if window:
             query.update(timeMin=window[0].isoformat(), timeMax=window[1].isoformat(), fields=SOURCE_FIELDS)
         if namespace:
-            query['privateExtendedProperty'] = 'calendarSlotSyncNamespace=' + namespace
+            query['privateExtendedProperty'] = NAMESPACE + '=' + namespace
         result, seen = {'items': []}, set()
         while True:
             status, page = self.request(calendar, 'GET', self.events_path(calendar), query=query)

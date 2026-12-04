@@ -3,17 +3,17 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "slot-sync"
+name = "calendar-slot-sync"
 version = "0.2.15"
 description = "Calendar busy-time synchronization with persistent recovery and system scheduling"
 requires-python = ">=3.11"
 dependencies = ["google-auth[requests]>=2.40,<3"]
 
 [project.scripts]
-slot-sync = "slot_sync.cli:main"
+calendar-slot-sync = "calendar_slot_sync.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.data-files]
-"share/slot-sync" = ["config.example.toml"]
+"share/calendar-slot-sync" = ["config.example.toml"]

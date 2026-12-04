@@ -1,6 +1,6 @@
-# SlotSync
+# Calendar Slot Sync
 
-SlotSync is a self-hosted command-line application that reflects calendar busy
+Calendar Slot Sync is a self-hosted command-line application that reflects calendar busy
 time between Google accounts selected by its operator. It runs on the operator's
 computer or server and uses Google Calendar API with explicit account consent.
 
@@ -15,7 +15,7 @@ sell Google user data or send calendar contents to advertising, analytics or AI
 services. The operator controls credentials, local state, audit logs and removal.
 See [PRIVACY.md](../PRIVACY.md) for the complete privacy information.
 
-Source and releases: https://github.com/RoTorEx/slot-sync
+Source and releases: https://github.com/RoTorEx/calendar-slot-sync
 Maintainer: https://github.com/RoTorEx
 
 Google OAuth Production status and Google verification are separate. This

@@ -1,4 +1,4 @@
-"""Stable legacy identities, privacy allowlists and timezone normalization."""
+"""Stable copy identities, privacy allowlists and timezone normalization."""
 from copy import deepcopy
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -7,7 +7,7 @@ import json
 from zoneinfo import ZoneInfo
 from .config import SyncError, require
 
-MANAGED, NAMESPACE, KEY = 'calendar-slot-sync', 'calendarSlotSyncNamespace', 'calendarSlotSyncKey'
+MANAGED, NAMESPACE, KEY = 'calendarSlotSync', 'calendarSlotSyncNamespace', 'calendarSlotSyncKey'
 
 
 def digest(*parts):
@@ -17,6 +17,10 @@ def digest(*parts):
         h.update(len(b).to_bytes(8, 'big'))
         h.update(b)
     return h.hexdigest()
+
+
+def namespace_digest(config):
+    return config.namespace_id or digest(config.namespace)
 
 
 def instant(value):
