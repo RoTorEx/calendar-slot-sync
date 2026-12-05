@@ -68,12 +68,20 @@ def paths(args):
     return home, config, state, logs
 
 
+class HelpParser(argparse.ArgumentParser):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, add_help=False, **kwargs)
+        self.add_argument("--help", action="help", help="show this help message and exit")
+
+
 def parser():
     shared = argparse.ArgumentParser(add_help=False)
+    shared.add_argument('-v', '--verbose', action='store_true', default=argparse.SUPPRESS,
+                        help='show diagnostic context on stderr')
     shared.add_argument('--config', default=argparse.SUPPRESS)
     shared.add_argument('--state', default=argparse.SUPPRESS)
     shared.add_argument('--json', action='store_true', default=argparse.SUPPRESS)
-    p = argparse.ArgumentParser(prog='calendar-slot-sync', parents=[shared], description='Synchronize busy-time copies; sources stay read-only')
+    p = HelpParser(prog='calendar-slot-sync', parents=[shared], description='Synchronize busy-time copies; sources stay read-only')
     p.add_argument('-V', '--version', action='version', version='Calendar Slot Sync ' + __version__)
     sub = p.add_subparsers(dest='command')
     for name in ('home', 'version', 'status', 'doctor', 'demo'):
@@ -114,7 +122,10 @@ def edit(path):
 
 def dispatch(args):
     from . import usage
-    _, _, _, logs = paths(args)
+    _, config_path, state_path, logs = paths(args)
+    if getattr(args, "verbose", False):
+        print(f"Calendar Slot Sync config: {config_path}", file=sys.stderr)
+        print(f"Calendar Slot Sync state: {state_path}", file=sys.stderr)
     operation_id = usage.uuid.uuid4().hex
     started = time.monotonic()
     usage.event(logs, 'command', 'started', {'mode': args.command or 'help'}, operation_id)

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Use -V for version, -v for diagnostics on stderr, and --help for help.
+
 ## [0.3.0] - 2026-12-04
 
 - Use Calendar Slot Sync names for the package, CLI, services and managed-copy
