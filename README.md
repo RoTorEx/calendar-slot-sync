@@ -82,6 +82,40 @@ configured `tokens_dir` and keeps the supplied client in memory for the command.
 `auth status` validates local token metadata. Scheduled synchronization uses
 the OAuth client path in its TOML configuration.
 
+## Re-authorize a server account
+
+A scheduled pass that ends with `OAuth account NAME requires sign-in` and a
+health report with `error_kind: reauth_required` means Google rejected that
+account's refresh grant (`invalid_grant`). The server cannot open a browser, so
+sign in on a workstation and install only that account's token on the server:
+
+1. Copy the server's config to a private temporary directory on the workstation
+   (mode 0700) and point `[oauth] tokens_dir` at a directory inside it. Keep the
+   accounts and routes identical: they decide the requested scopes.
+2. Sign in, streaming the server's OAuth client JSON into the command so it is
+   never written locally:
+   `ssh SERVER 'sudo cat CLIENT_JSON' | calendar-slot-sync auth login --account NAME --client-stdin --config TMP/config.toml`
+   Use the configured account's Google identity; a different identity is rejected.
+3. Stop the timer, then install the new `NAME.json` atomically as the service
+   user with mode 0600 (write a temporary file in the token directory, then `mv`).
+4. As the service user with the service environment, run `doctor --json`
+   (expect `ready: true`) and `preview --json`, then restart the timer, run one
+   pass and check that the health report has `error_kind: null`.
+5. Delete the temporary directory and its token copies. Do not revoke the grant.
+
+`doctor` stops at the first failing account, so repeat for each account it names.
+Running `auth login` without a readable config reports
+`Invalid or unreadable config`; this also happens when the default config path
+does not exist, so pass `--config` explicitly.
+
+If every account expires about seven days after sign-in, the Google Cloud OAuth
+app is still in the Testing publishing status, which limits refresh tokens to
+seven days. Publish it to Production (see
+[Google setup and publication](business/google-publication.md)); Google requires
+an app name, support email, home page and privacy policy in Branding before
+**Publish app** is enabled. Sign in again after publishing so that no account
+keeps a token issued under the Testing limit.
+
 ## Scheduling and persistence
 
 On Linux, systemd runs `calendar-slot-sync sync --apply --scheduled --json`.
