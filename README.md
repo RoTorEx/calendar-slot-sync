@@ -5,8 +5,20 @@ Choose which calendars send busy intervals and where the copies appear. For
 example, you can block time on a booking calendar while showing only “Busy”
 for meetings on a separate account. Source calendars stay read-only.
 
-Run `uv run calendar-slot-sync demo --json` from this checkout to try the
-offline demo with synthetic events. It works without Google credentials.
+## Try it locally
+
+With Git, Python 3.11 or newer and uv installed, run the demo with synthetic
+events. It works without Google credentials.
+
+```sh
+git clone https://github.com/RoTorEx/calendar-slot-sync.git
+cd calendar-slot-sync
+uv run --frozen calendar-slot-sync demo --json
+```
+
+The first pass creates 12 simulated copies. The second pass leaves all 12
+unchanged. The remaining passes show what happens when a meeting moves or
+is cancelled.
 
 Calendar Slot Sync uses TOML, per-account OAuth credentials and stable
 managed-event identities. See [BUSINESS.md](BUSINESS.md) for calendar
@@ -26,7 +38,6 @@ keys. The distribution is a portable Python wheel, not a bundled interpreter.
 ```sh
 make install
 uv run calendar-slot-sync --help
-uv run calendar-slot-sync demo --json
 make check
 make package-release
 ```
