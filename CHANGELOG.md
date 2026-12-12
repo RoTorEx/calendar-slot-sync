@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Add `update --check` and `update` for verified stable GitHub releases.
+- Show the installed version in `--help` and document `-V` and `--version`.
 - Install the CLI under `~/.calendar-slot-sync` or a custom directory
   selected with `--dir` or `CALENDAR_SLOT_SYNC_INSTALL_DIR`.
 - Add the MIT license and a quick start for the offline calendar demo.

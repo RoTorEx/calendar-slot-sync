@@ -31,6 +31,22 @@ From the clone, run `sh scripts/install.sh` to install the command at
 `~/.calendar-slot-sync/bin/calendar-slot-sync`. Add that directory to
 your shell's `PATH` or run the executable directly.
 
+```sh
+calendar-slot-sync -V
+calendar-slot-sync update --check
+calendar-slot-sync update
+```
+
+`-V` and `--version` print the installed version. Use `version --json`
+for scripts. Lowercase `-v` adds diagnostic output on stderr.
+
+`update --check` compares versions without installing anything. Run
+`update` with uv available to install a newer stable release from
+[GitHub Releases](https://github.com/RoTorEx/calendar-slot-sync/releases/latest).
+The CLI checks the wheel and dependency list against the GitHub digests
+and published SHA-256 files, installs with pinned hashes, then checks
+the new version. It skips prereleases and never downgrades.
+
 To keep the CLI and its data elsewhere, choose a dedicated directory.
 
 ```sh
@@ -40,8 +56,11 @@ sh scripts/install.sh --dir "$HOME/Calendar Tools"
 
 `--dir` takes precedence over `CALENDAR_SLOT_SYNC_INSTALL_DIR`.
 The installed command finds its directory using the local
-`.calendar-slot-sync-install` marker. Reinstall with the same directory
-to update the program and keep your configuration and state.
+`.calendar-slot-sync-install` marker. Updates target that installation
+and keep its configuration and SQLite state. If you set
+`CALENDAR_SLOT_SYNC_HOME`, updates target the marked installation there.
+For versions without `update`, run the installer once from a current
+checkout. Keep using your package manager for unmanaged environments.
 If you already store data elsewhere, set `CALENDAR_SLOT_SYNC_HOME` to
 that location and check `home` and `config` before syncing.
 

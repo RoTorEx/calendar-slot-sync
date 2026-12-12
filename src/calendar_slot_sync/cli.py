@@ -81,11 +81,15 @@ def parser():
     shared.add_argument('--config', default=argparse.SUPPRESS)
     shared.add_argument('--state', default=argparse.SUPPRESS)
     shared.add_argument('--json', action='store_true', default=argparse.SUPPRESS)
-    p = HelpParser(prog='calendar-slot-sync', parents=[shared], description='Synchronize busy-time copies; sources stay read-only')
-    p.add_argument('-V', '--version', action='version', version='Calendar Slot Sync ' + __version__)
+    p = HelpParser(prog='calendar-slot-sync', parents=[shared],
+                   description=f'Calendar Slot Sync {__version__} | Synchronize busy time across calendars. Sources stay read-only.')
+    p.add_argument('-V', '--version', action='version', version='Calendar Slot Sync ' + __version__,
+                   help='print the installed version and exit')
     sub = p.add_subparsers(dest='command')
     for name in ('home', 'version', 'status', 'doctor', 'demo'):
         sub.add_parser(name, parents=[shared])
+    update = sub.add_parser('update', parents=[shared], help='install the latest stable GitHub release')
+    update.add_argument('--check', action='store_true', help='compare versions without installing')
     setup = sub.add_parser('setup', aliases=['init', 'setup-config'], parents=[shared])
     setup.add_argument('--no-edit', action='store_true')
     config = sub.add_parser('config', parents=[shared])
@@ -143,6 +147,9 @@ def _dispatch(args):
     command = args.command
     if command in ('home', 'version'):
         return {'home': str(home)} if command == 'home' else {'name': 'Calendar Slot Sync', 'version': __version__}
+    if command == 'update':
+        from .update import update
+        return update(home, check=args.check)
     if command in ('setup', 'init', 'setup-config'):
         created = False
         if not path.exists():
