@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-12
+
 - Add `update --check` and `update` for verified stable GitHub releases.
 - Show the installed version in `--help` and document `-V` and `--version`.
 - Install the CLI under `~/.calendar-slot-sync` or a custom directory
