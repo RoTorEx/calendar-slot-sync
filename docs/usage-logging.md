@@ -1,37 +1,20 @@
-# Local usage evidence
+# Local sync logs
 
-The product records meaningful attempts and outcomes for local product analysis
-and troubleshooting. A launch or a successful command is not automatically a
-successful business outcome. Coverage: command mode and sync-pass outcomes, dry-run/apply, verified change counts and duration; mandatory audit is separate.
+Calendar Slot Sync writes logs under the `logs` directory in the application
+home. Set `CALENDAR_SLOT_SYNC_LOGS` to use another directory. Keep this
+directory private.
 
-Default destination: `logs/events.jsonl` under the product home. Existing home/config/event
-root overrides still determine the destination. No remote collector is used.
+- `events.jsonl` records command and sync outcomes, timestamps, durations,
+  operation IDs, preview or apply mode, change counts and error categories.
+  It excludes event content, credential values and raw command arguments.
+  A logging failure produces a warning and lets the command continue.
+- `audit.jsonl` records plans and individual calendar operations. It can
+  include titles, calendar IDs and guest addresses. If an audit write fails
+  or a record exceeds 2 MiB, the sync stops before the affected write.
 
-Records carry timezone-aware timestamps, a schema/version where available,
-operation or run correlation, safe counts and categorized results. Source content,
-full paths, task/post text, credentials, raw arguments and external response bodies
-must not enter the product log. Ordinary CLI output remains unchanged. Version,
-help, setup and health actions must be excluded from productive-use counts.
+Each stream rotates across five files of up to 2 MiB each. During writes,
+the application checks daily for records older than 90 days. An inactive
+installation can retain older records until logging resumes.
 
-Retention is 90 days with five 2 MiB segments (10 MiB total). Age cleanup runs during writes;
-inactive tools cannot grow but may retain old files until next use. Rotation is
-serialized across writers. A normal usage-log failure is reported once and does
-not change the action's result. Never treat an incomplete run as a successful
-operation or infer zero usage from missing logging coverage. Duration measures
-elapsed work, not time saved.
-
-Product logs are distinct from business state, cost ledgers and recovery evidence.
-Never apply this retention policy to source files, recordings, queues, retry state,
-calendar state or other persistent records. Existing legacy
-logs outside the new stream stop growing under the new build; they are not
-silently treated as business state or deleted by broad wildcard cleanup.
-
-Verification uses `make check` and isolated installed commands. Live publication,
-paid model calls and collection/calendar mutations retain their existing explicit
-operation boundaries. On-demand analysis can read JSON Lines directly; no service,
-telemetry platform or aggregate database is required.
-
-`audit.jsonl` preserves the mandatory pre-write plan and operation evidence. It
-also rotates at five 2 MiB segments / 90 days. A complete audit record larger than
-2 MiB or an audit write failure stops the pass before the affected write. Usage
-failures do not bypass this guard. Recovery remains owned by SQLite.
+The SQLite database stores copy identities used for retries and recovery.
+Log rotation only affects the two log streams.

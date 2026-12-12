@@ -1,15 +1,63 @@
-# Google setup and publication
+# Google Calendar access
 
-The Google Cloud project, service identity, OAuth Desktop client and individual
-account grants are separate objects. A service-account key is not an OAuth client
-JSON and does not replace user consent or corporate calendar sharing permission.
-A project name or service-account name change must preserve the active calendar
-configuration and existing credentials unless a separate migration is authorized.
+## Connect accounts with OAuth
 
-## Public information
+Enable the Google Calendar API in your Google Cloud project and create a
+Desktop OAuth client. Store the downloaded client JSON at the private path
+configured in `[oauth].client`. The [example](../config.example.toml) uses
+`secrets/oauth-client.json` relative to `config.toml`. Each account gets
+a separate token file under `[oauth].tokens_dir`.
 
-Maintain the [app description](../publication/APP.md) and [privacy policy](../PRIVACY.md)
-in this repository. Exclude credentials, calendar data and operator details.
+Set up routes before signing in. The CLI requests permissions based on each
+account’s role.
+
+| Role | Access |
+| --- | --- |
+| All connected accounts | Verify the signed-in email and query busy intervals |
+| Source only | Read calendar events |
+| Destination | Read and write events to manage copies |
+| Destination with a named mirror | Also list calendars and create the configured calendar on request |
+
+Run `auth login --account NAME` for each alias. The browser flow verifies the
+account and saves its grant. `auth status` checks saved token metadata locally.
+`doctor` reads the calendar roles. Use `preview` to check the plan before
+running `sync --apply`.
+
+For local `auth login` and `auth status`, `--client-stdin` accepts the Desktop
+client JSON through a private pipe (up to 64 KiB). The client stays in memory
+for that command. Scheduled runs read the file configured in `[oauth].client`.
+
+If an account needs to sign in again, check the grant and the OAuth app’s
+publishing status. Testing can limit refresh tokens to seven days. A revoked
+grant or an organization’s policy can also require a new sign-in.
+See [Google’s OAuth guidance](https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification#exceptions-to-verification-requirements)
+and [server reauthorization](../deploy/README.md#renew-access-to-a-calendar).
+
+## Service accounts
+
+A service account needs its own key and explicit calendar sharing permissions.
+Use the calendar ID even if the calendar does not appear in the account’s
+calendar list. Reading source events requires event details. Writing copies
+requires write access. For named destinations or guest invitations, configure
+OAuth on the destination. See Google’s [calendar sharing](https://developers.google.com/workspace/calendar/api/concepts/sharing)
+and [event attendee requirements](https://developers.google.com/workspace/calendar/api/v3/reference/events).
+
+## Changing credentials
+
+Keep the active credentials and token directory separate from a new client
+until you have verified its grants. Preserve routes, calendar IDs, privacy
+settings and copy identities when changing credentials. Verify the account,
+client and required scopes, then check access with `doctor` and inspect
+`preview`. Signing in alone never starts a sync.
+
+## Public documentation
+
+Describe synchronization through generic account aliases and sample events.
+Keep deployment-specific domains, other project names, local installation
+conventions and credential manager commands in private operator documentation.
+The [app description](../publication/APP.md) and [privacy policy](../PRIVACY.md)
+are the sources for public app information. Update them before publishing
+derived pages.
 
 ## Repository and release privacy
 
@@ -24,60 +72,3 @@ Keep private configuration, state, audit logs and operator recovery details out
 of publication. Confirm the intended repository or artifact destination and its
 visibility after the authorized change. A request for public visibility does not
 by itself authorize exposing the private identifiers or user data found above.
-
-## OAuth preparation
-
-Prepare a Desktop client in the intended project, keep its JSON in a protected
-credential directory and use separate token storage while validating a new client.
-Declare the actual runtime scopes: openid, userinfo.email,
-calendar.events.readonly, calendar.events and calendar.events.freebusy. Source
-accounts request read-only event access; configured destinations request event
-write access. Identity scopes verify the configured account. Declare any additional
-scope only when required by an enabled feature and represented in the app behavior.
-
-Audience Production and completed Google verification are different states.
-Production avoids the Testing-specific seven-day refresh-token limit; revocation,
-expiry and organization policy can still require another sign-in. Personal-use
-exceptions can permit operation with the unverified-app screen and user cap.
-See [Google verification exceptions](https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification#exceptions-to-verification-requirements).
-
-A complete verification request requires compliant branding, a suitable homepage
-and privacy policy, domain ownership, actual scope justification and a demonstration
-of the requested access. Google currently documents DNS-level Domain Property
-verification rather than URL-prefix verification for OAuth domain ownership:
-https://support.google.com/cloud/answer/13804266
-Do not mark the application verified before Google approves.
-
-## Login-only boundary
-
-Account login does not authorize synchronization. Preserve the existing route and
-privacy settings unchanged. Do not add personal-calendar routes or reconcile
-existing copies while preparing identity grants. Never switch from existing OAuth
-to a service-account key merely because a new service identity was created.
-
-## Credentials and access checks
-
-Keep new-client credentials and tokens separate from the active client's store
-until its account grants have been verified. Login-only configuration may change
-OAuth client and token paths; all inherited route and event-behavior fields must
-remain identical. Verify the new grant's owner, client and required scopes, refresh
-it, then read the configured calendar role at the intended runtime destination.
-None of these checks requires writing an event or starting synchronization.
-
-A service identity is connected to a calendar through that calendar's sharing
-settings, not by signing into a service-account mailbox. Use the explicit calendar
-ID for checks; shared calendars do not necessarily appear in CalendarList. Read
-sources require event-detail access; destination writes require a writer role.
-Workspace policy can cap externally granted access at free/busy. Preserve OAuth
-for destinations with invited guests unless the required domain-wide delegation
-has separately been authorized and implemented. See Google's
-[calendar sharing](https://developers.google.com/workspace/calendar/api/concepts/sharing)
-and [event attendee requirements](https://developers.google.com/workspace/calendar/api/v3/reference/events).
-
-For browser diagnostics, output only allow-listed non-secret controls and safe
-status fields. Credential values can appear in accessible copy-button names;
-OAuth callback parameters can appear in browser tab titles. Do not dump credential
-dialogs, copy-button labels or callback URLs. Download JSON directly to the
-protected store, verify project/client metadata without printing secret values,
-and remove the task-owned download copy. If an unused credential is exposed,
-revoke and replace that credential before use, with authoritative read-back.

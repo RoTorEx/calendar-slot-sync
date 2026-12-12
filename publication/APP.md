@@ -10,13 +10,8 @@ contain the selected title and occupied interval; source descriptions, locations
 conference links, attachments and source guest lists are not copied. Hidden-title
 mode remains available. Managed copies preserve stable identities across passes.
 
-This is personal automation, not a public hosted calendar service. It does not
-sell Google user data or send calendar contents to advertising, analytics or AI
-services. The operator controls credentials, local state, audit logs and removal.
-See [PRIVACY.md](../PRIVACY.md) for the complete privacy information.
+The operator controls credentials, local state, audit logs and removal.
+For details on how the application handles data, see the
+[privacy policy](../PRIVACY.md).
 
-Source and releases: https://github.com/RoTorEx/calendar-slot-sync
-Maintainer: https://github.com/RoTorEx
-
-Google OAuth Production status and Google verification are separate. This
-publication does not claim that Google has verified the application.
+[Source code and releases](https://github.com/RoTorEx/calendar-slot-sync)
