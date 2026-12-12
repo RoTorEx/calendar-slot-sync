@@ -12,13 +12,33 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.parse import parse_qs, urlencode, urlsplit
 from urllib.request import urlopen
-from calendar_slot_sync.cli import _dispatch, parser
+from calendar_slot_sync.cli import _dispatch, parser, paths
 from calendar_slot_sync.config import Config, SyncError
 from calendar_slot_sync import oauth
 import test_sync
 
 
 class CliTests(unittest.TestCase):
+    def test_installed_home_selection(self):
+        args = parser().parse_args(['home'])
+        args.config = args.state = None
+        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, {'HOME': d}, clear=True):
+            root = Path(d).resolve() / 'custom install'
+            binary = root / 'bin' / 'calendar-slot-sync'
+            binary.parent.mkdir(parents=True)
+            binary.touch()
+            link = Path(d) / 'command'
+            link.symlink_to(binary)
+            with patch.object(sys, 'argv', [str(link)]), patch('calendar_slot_sync.cli.checkout_root', return_value=None):
+                os.environ['CALENDAR_SLOT_SYNC_HOME'] = ''
+                self.assertEqual(paths(args)[0], Path(d) / '.calendar-slot-sync')
+                marker = root / '.calendar-slot-sync-install'
+                marker.touch()
+                self.assertEqual(paths(args), (root, root / 'config.toml', root / 'state.sqlite3', root / 'logs'))
+                override = Path(d) / 'override'
+                os.environ['CALENDAR_SLOT_SYNC_HOME'] = str(override)
+                self.assertEqual(paths(args)[0:2], (override, override / 'config.toml'))
+
     def test_global_options_before_and_after_subcommand(self):
         p = parser()
         for argv in [['--config', '/tmp/a', '--json', 'sync'], ['sync', '--config', '/tmp/a', '--json']]:

@@ -25,6 +25,26 @@ The first pass creates 12 simulated copies. The second pass leaves all 12
 unchanged. The remaining passes show what happens when a meeting moves or
 is cancelled.
 
+## Install the CLI
+
+From the clone, run `sh scripts/install.sh` to install the command at
+`~/.calendar-slot-sync/bin/calendar-slot-sync`. Add that directory to
+your shell's `PATH` or run the executable directly.
+
+To keep the CLI and its data elsewhere, choose a dedicated directory.
+
+```sh
+sh scripts/install.sh --dir "$HOME/Calendar Tools"
+"$HOME/Calendar Tools/bin/calendar-slot-sync" home
+```
+
+`--dir` takes precedence over `CALENDAR_SLOT_SYNC_INSTALL_DIR`.
+The installed command finds its directory using the local
+`.calendar-slot-sync-install` marker. Reinstall with the same directory
+to update the program and keep your configuration and state.
+If you already store data elsewhere, set `CALENDAR_SLOT_SYNC_HOME` to
+that location and check `home` and `config` before syncing.
+
 ## Choose what to copy
 
 The [example configuration](config.example.toml) starts with one source
@@ -56,7 +76,8 @@ Run these commands from the cloned repository. With an installed CLI, omit
 `uv run --frozen` from each command.
 
 1. Create a Google OAuth Desktop client with the Calendar API enabled.
-   Save the client JSON as `secrets/oauth-client.json` in the checkout.
+   Save the client JSON as `secrets/oauth-client.json` relative to the
+   directory containing `config.toml`.
    See [Google Calendar access](business/google-publication.md) for permissions.
 2. Create and edit your private configuration.
 
