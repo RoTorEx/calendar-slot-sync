@@ -6,9 +6,16 @@ build-backend = "setuptools.build_meta"
 name = "calendar-slot-sync"
 version = "0.3.2"
 description = "Self-hosted CLI to sync busy time across Google Calendar accounts with optional title masking"
+readme = "README.md"
+keywords = ["google-calendar", "calendar-sync", "scheduling", "self-hosted", "cli"]
 license = "MIT"
 requires-python = ">=3.11"
 dependencies = ["google-auth[requests]>=2.40,<3"]
+
+[project.urls]
+Repository = "https://github.com/RoTorEx/calendar-slot-sync"
+Documentation = "https://github.com/RoTorEx/calendar-slot-sync#readme"
+Releases = "https://github.com/RoTorEx/calendar-slot-sync/releases"
 
 [project.scripts]
 calendar-slot-sync = "calendar_slot_sync.cli:main"

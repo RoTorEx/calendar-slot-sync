@@ -12,8 +12,9 @@ upcoming copy. Both source calendars stay read-only.
 
 ## Try it locally
 
-With Git, Python 3.11 or newer and uv installed, run the demo with synthetic
-events. It works without Google credentials.
+With Git, Python 3.11 or newer and uv installed, try a sync without Google
+credentials. The first run installs the CLI and its locked dependencies in
+the project's virtual environment. The demo uses only synthetic events.
 
 ```sh
 git clone https://github.com/RoTorEx/calendar-slot-sync.git
