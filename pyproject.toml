@@ -5,7 +5,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "calendar-slot-sync"
 version = "0.3.1"
-description = "Calendar busy-time synchronization with persistent recovery and system scheduling"
+description = "Self-hosted CLI to sync busy time across Google Calendar accounts with optional title masking"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = ["google-auth[requests]>=2.40,<3"]
 

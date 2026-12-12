@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Add the MIT license and a quick start for the offline calendar demo.
+
 ## [0.3.1] - 2026-12-05
 
 - Use -V for version, -v for diagnostics on stderr, and --help for help.

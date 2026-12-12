@@ -1,8 +1,12 @@
 # Calendar Slot Sync
 
-Python CLI and scheduled automation for Google Calendar busy-time copies.
-The operator selects the source calendars, destinations and directed routes.
-Source calendars remain read-only. There is no web server or Docker requirement.
+Block busy time across Google Calendar accounts with a self-hosted Python CLI.
+Choose which calendars send busy intervals and where the copies appear. For
+example, you can block time on a booking calendar while showing only “Busy”
+for meetings on a separate account. Source calendars stay read-only.
+
+Run `uv run calendar-slot-sync demo --json` from this checkout to try the
+offline demo with synthetic events. It works without Google credentials.
 
 Calendar Slot Sync uses TOML, per-account OAuth credentials and stable
 managed-event identities. See [BUSINESS.md](BUSINESS.md) for calendar
@@ -170,3 +174,7 @@ credentials and state outside the package directory during upgrades.
 
 See [usage logging](docs/usage-logging.md) for product events, privacy, paths,
 rotation and interpretation limits.
+
+## License
+
+[MIT](LICENSE)
