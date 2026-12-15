@@ -10,7 +10,6 @@ build/
 dist/
 .ruff_cache/
 .pytest_cache/
-.vibe/KERNEL_SOURCE
 config.toml
 config.lock
 secrets/
